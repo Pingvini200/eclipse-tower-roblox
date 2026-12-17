@@ -1,0 +1,3976 @@
+<roblox xmlns:xmime="http://www.w3.org/2005/05/xmlmime" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="http://www.roblox.com/roblox.xsd" version="4">
+  <External>null</External>
+  <External>nil</External>
+  <Item class="Workspace" referent="RBX000001">
+    <Properties>
+      <string name="Name">Workspace</string>
+    </Properties>
+  </Item>
+  <Item class="Lighting" referent="RBX000002">
+    <Properties>
+      <string name="Name">Lighting</string>
+      <float name="Brightness">1.8</float>
+      <float name="ClockTime">21.5</float>
+      <Color3 name="Ambient">
+        <R>0.18</R>
+        <G>0.18</G>
+        <B>0.26</B>
+      </Color3>
+      <Color3 name="OutdoorAmbient">
+        <R>0.22</R>
+        <G>0.22</G>
+        <B>0.32</B>
+      </Color3>
+    </Properties>
+  </Item>
+  <Item class="ReplicatedStorage" referent="RBX000003">
+    <Properties>
+      <string name="Name">ReplicatedStorage</string>
+    </Properties>
+    <Item class="Folder" referent="RBX000010">
+      <Properties>
+        <string name="Name">Shared</string>
+      </Properties>
+      <Item class="ModuleScript" referent="RBX000004">
+        <Properties>
+          <string name="Name">Classes</string>
+          <ProtectedString name="Source"><![CDATA[--!strict
+-- DMCA-safe anime archetype classes inspired by iconic action/JRPG heroes
+local Types = require(script.Parent.Types)
+
+local Classes = {}
+
+Classes.List = {
+	{
+		id = "healer",
+		name = "Spirit Shrine",
+		role = "Саппорт / Свет и Щиты",
+		rarity = "Rare",
+		weight = 40,
+		color = Color3.fromRGB(16, 185, 129),
+		maxHp = 120,
+		maxSp = 95,
+		atk = 18,
+		def = 12,
+		crit = 14,
+		passiveName = "Rejection",
+		passiveDesc = "В начале каждого раунда лечит всех союзников на +6 HP и +4 SP.",
+		quote = "Я отвергаю эту рану! Мы выстоим вместе.",
+		skills = {
+			{
+				id = "hl_1",
+				name = "Луч Духа",
+				element = "light",
+				spCost = 0,
+				power = 0.95,
+				halfTurn = false,
+				qte = false,
+				actionType = "attack",
+				desc = "Атака Светом — пробивает ядра и демонов.",
+			},
+			{
+				id = "hl_2",
+				name = "Двойной Щит",
+				element = "light",
+				spCost = 16,
+				power = 0,
+				halfTurn = true,
+				qte = false,
+				actionType = "heal_party",
+				amount = 46,
+				desc = "0.5 хода! Лечит всю команду на 46 HP.",
+			},
+			{
+				id = "hl_3",
+				name = "Благословение",
+				element = "light",
+				spCost = 12,
+				power = 0,
+				halfTurn = true,
+				qte = false,
+				actionType = "buff_party",
+				buff = { atk = 0.30, turns = 3 },
+				desc = "0.5 хода! +30% АТК всей команде на 3 хода.",
+			},
+			{
+				id = "hl_ult",
+				name = "Святилище Отвержения",
+				element = "light",
+				spCost = 26,
+				power = 1.9,
+				halfTurn = false,
+				qte = true,
+				isUlt = true,
+				actionType = "attack",
+				healParty = 40,
+				desc = "УЛЬТА (Свет). Урон + лечение команды на 40 HP.",
+			},
+		},
+	},
+	{
+		id = "swordsman",
+		name = "Black Swordsman",
+		role = "Танк / Сокрушитель брони",
+		rarity = "Epic",
+		weight = 21,
+		color = Color3.fromRGB(245, 158, 11),
+		maxHp = 160,
+		maxSp = 55,
+		atk = 25,
+		def = 15,
+		crit = 18,
+		passiveName = "Berserker Will",
+		passiveDesc = "Один раз за бой переживает смертельный удар с 1 HP и получает +40% АТК.",
+		quote = "Слишком велик, чтобы называться мечом... скорее глыба железа.",
+		skills = {
+			{
+				id = "bs_1",
+				name = "Убийца Драконов",
+				element = "slash",
+				spCost = 0,
+				power = 1.1,
+				halfTurn = false,
+				qte = false,
+				actionType = "attack",
+				desc = "Тяжёлый удар двуручным мечом.",
+			},
+			{
+				id = "bs_2",
+				name = "Ручная Пушка",
+				element = "fire",
+				spCost = 14,
+				power = 1.6,
+				halfTurn = false,
+				qte = true,
+				limbBonus = 1.35,
+				actionType = "attack",
+				desc = "QTE (Огонь). Ломает броню и конечности.",
+			},
+			{
+				id = "bs_3",
+				name = "Железная Воля",
+				element = "phys",
+				spCost = 10,
+				power = 0,
+				halfTurn = true,
+				qte = false,
+				actionType = "buff_self",
+				buff = { def = 0.40, atk = 0.25, turns = 3 },
+				desc = "0.5 хода! +40% ЗАЩ и +25% АТК себе.",
+			},
+			{
+				id = "bs_ult",
+				name = "Зверь Тьмы",
+				element = "dark",
+				spCost = 24,
+				power = 2.5,
+				halfTurn = false,
+				qte = true,
+				isUlt = true,
+				actionType = "attack",
+				desc = "УЛЬТА (Тень). Огромный урон ценой 15 HP.",
+			},
+		},
+	},
+	{
+		id = "ogre",
+		name = "The Ogre",
+		role = "Берсерк / Ломатель конечностей",
+		rarity = "Epic",
+		weight = 18,
+		color = Color3.fromRGB(239, 68, 68),
+		maxHp = 145,
+		maxSp = 60,
+		atk = 24,
+		def = 13,
+		crit = 20,
+		passiveName = "Demon Back",
+		passiveDesc = "При HP < 55% наносит +30% урона. +25% урона по Ногам и Рукам.",
+		quote = "Техника? Слабым нужны приёмы — мне хватит одного удара!",
+		skills = {
+			{
+				id = "ogre_1",
+				name = "Хлыст-удар",
+				element = "phys",
+				spCost = 0,
+				power = 1.0,
+				halfTurn = false,
+				qte = false,
+				limbBonus = 1.25,
+				actionType = "attack",
+				desc = "Базовый физический удар с бонусом по конечностям.",
+			},
+			{
+				id = "ogre_2",
+				name = "Землетрясение",
+				element = "phys",
+				spCost = 14,
+				power = 1.65,
+				halfTurn = false,
+				qte = true,
+				limbBonus = 1.40,
+				actionType = "attack",
+				desc = "QTE удар. Идеально ломает Ноги и Руки боссов.",
+			},
+			{
+				id = "ogre_3",
+				name = "Рёв Демона",
+				element = "phys",
+				spCost = 10,
+				power = 0,
+				halfTurn = true,
+				qte = false,
+				actionType = "buff_self",
+				buff = { atk = 0.35, crit = 20, turns = 3 },
+				desc = "0.5 хода! +35% АТК и +20% Крит себе.",
+			},
+			{
+				id = "ogre_ult",
+				name = "Абсолютная Мощь",
+				element = "fire",
+				spCost = 24,
+				power = 2.35,
+				halfTurn = false,
+				qte = true,
+				isUlt = true,
+				actionType = "attack",
+				desc = "УЛЬТА (Огонь). Сокрушительный удар с QTE.",
+			},
+		},
+	},
+	{
+		id = "stormblade",
+		name = "Stormblade",
+		role = "Спидстер / Криты",
+		rarity = "Legendary",
+		weight = 10,
+		color = Color3.fromRGB(59, 130, 246),
+		maxHp = 115,
+		maxSp = 80,
+		atk = 26,
+		def = 10,
+		crit = 30,
+		passiveName = "Motivation",
+		passiveDesc = "Каждый КРИТ возвращает +10 SP и добавляет +8% к Chain Burst.",
+		quote = "Где твоя мотивация? Покажи мне свою силу.",
+		skills = {
+			{
+				id = "sb_1",
+				name = "Ямато-разрез",
+				element = "slash",
+				spCost = 0,
+				power = 1.05,
+				halfTurn = false,
+				qte = false,
+				actionType = "attack",
+				desc = "Быстрый разрез катаной (Меч).",
+			},
+			{
+				id = "sb_2",
+				name = "Разрез Суда",
+				element = "wind",
+				spCost = 16,
+				power = 1.75,
+				halfTurn = false,
+				qte = true,
+				actionType = "attack",
+				desc = "QTE (Шторм). +25% к шансу крита.",
+			},
+			{
+				id = "sb_3",
+				name = "Стойка Концентрации",
+				element = "wind",
+				spCost = 10,
+				power = 0,
+				halfTurn = true,
+				qte = false,
+				actionType = "buff_party",
+				buff = { crit = 20, turns = 2 },
+				desc = "0.5 хода! Вся команда получает +20% Крита.",
+			},
+			{
+				id = "sb_ult",
+				name = "Грядущий Шторм",
+				element = "slash",
+				spCost = 26,
+				power = 2.5,
+				halfTurn = false,
+				qte = true,
+				isUlt = true,
+				aoeParts = true,
+				actionType = "attack",
+				desc = "УЛЬТА (Меч). Режет ВСЕ части врага одновременно!",
+			},
+		},
+	},
+	{
+		id = "monarch",
+		name = "Shadow Monarch",
+		role = "Ассасин / Дебаффер",
+		rarity = "Mythic",
+		weight = 6,
+		color = Color3.fromRGB(139, 92, 246),
+		maxHp = 122,
+		maxSp = 85,
+		atk = 27,
+		def = 11,
+		crit = 26,
+		passiveName = "Arise",
+		passiveDesc = "Когда команда ломает часть босса, вся пати получает +18 HP и +10 SP.",
+		quote = "Восстань. Теперь ты сражаешься на моей стороне.",
+		skills = {
+			{
+				id = "mon_1",
+				name = "Парные Кинжалы",
+				element = "dark",
+				spCost = 0,
+				power = 1.05,
+				halfTurn = false,
+				qte = false,
+				actionType = "attack",
+				desc = "Удар Тенью. +30% урона по дебаффнутым врагам.",
+			},
+			{
+				id = "mon_2",
+				name = "Оковы Теней",
+				element = "dark",
+				spCost = 12,
+				power = 0,
+				halfTurn = true,
+				qte = false,
+				actionType = "debuff_enemy",
+				buff = { def = 0.30, turns = 3 },
+				desc = "0.5 хода! Снижает защиту врага на 30% (3 хода).",
+			},
+			{
+				id = "mon_3",
+				name = "Удар Ассасина",
+				element = "slash",
+				spCost = 15,
+				power = 1.7,
+				halfTurn = false,
+				qte = true,
+				actionType = "attack",
+				desc = "QTE (Меч). Смертоносный выпад по уязвимостям.",
+			},
+			{
+				id = "mon_ult",
+				name = "Легион Теней",
+				element = "dark",
+				spCost = 28,
+				power = 2.55,
+				halfTurn = false,
+				qte = true,
+				isUlt = true,
+				aoeParts = true,
+				actionType = "attack",
+				desc = "УЛЬТА (Тень). Теневая армия бьёт все части врага.",
+			},
+		},
+	},
+	{
+		id = "infinity",
+		name = "Infinity Sorcerer",
+		role = "Маг-контроль / Уязвимости",
+		rarity = "Mythic",
+		weight = 5,
+		color = Color3.fromRGB(6, 182, 212),
+		maxHp = 118,
+		maxSp = 100,
+		atk = 28,
+		def = 11,
+		crit = 22,
+		passiveName = "Limitless",
+		passiveDesc = "Стартовый барьер 45 в каждом бою. +20% бонус-урона по уязвимостям.",
+		quote = "Не переживай. Ведь я — сильнейший.",
+		skills = {
+			{
+				id = "inf_1",
+				name = "Лазурный Импульс",
+				element = "void",
+				spCost = 0,
+				power = 1.0,
+				halfTurn = false,
+				qte = false,
+				actionType = "attack",
+				desc = "Атака Пустотой без затрат SP.",
+			},
+			{
+				id = "inf_2",
+				name = "Алый Взрыв",
+				element = "fire",
+				spCost = 16,
+				power = 1.65,
+				halfTurn = false,
+				qte = true,
+				actionType = "attack",
+				desc = "QTE (Огонь). Мощный направленный взрыв.",
+			},
+			{
+				id = "inf_3",
+				name = "Барьер Бесконечности",
+				element = "void",
+				spCost = 14,
+				power = 0,
+				halfTurn = true,
+				qte = false,
+				actionType = "shield_party",
+				amount = 34,
+				desc = "0.5 хода! Щит +34 на всю команду.",
+			},
+			{
+				id = "inf_ult",
+				name = "Полое Затмение",
+				element = "void",
+				spCost = 30,
+				power = 2.75,
+				halfTurn = false,
+				qte = true,
+				isUlt = true,
+				aoeParts = true,
+				actionType = "attack",
+				desc = "УЛЬТА (Пустота). Стирает все части врага лучом.",
+			},
+		},
+	},
+} :: { Types.ClassDef }
+
+Classes.ById = {} :: { [string]: Types.ClassDef }
+for _, c in ipairs(Classes.List) do
+	Classes.ById[c.id] = c
+end
+
+function Classes.Get(id: string): Types.ClassDef
+	return Classes.ById[id] or Classes.List[1]
+end
+
+-- Pity-aware weighted class roll (30 = guaranteed Legendary+, 75 = guaranteed Mythic)
+function Classes.RollWithPity(pityCounter: number): (Types.ClassDef, boolean)
+	local minRarity: Types.Rarity? = nil
+	local resetPity = false
+
+	if pityCounter >= 75 then
+		minRarity = "Mythic"
+		resetPity = true
+	elseif pityCounter > 0 and pityCounter % 30 == 0 then
+		minRarity = "Legendary"
+	end
+
+	local pool: { Types.ClassDef } = {}
+	local totalWeight = 0
+	for _, c in ipairs(Classes.List) do
+		local ok = true
+		if minRarity == "Mythic" then
+			ok = (c.rarity == "Mythic")
+		elseif minRarity == "Legendary" then
+			ok = (c.rarity == "Legendary" or c.rarity == "Mythic")
+		end
+		if ok then
+			table.insert(pool, c)
+			totalWeight += c.weight
+		end
+	end
+
+	local roll = math.random() * totalWeight
+	for _, c in ipairs(pool) do
+		roll -= c.weight
+		if roll <= 0 then
+			if c.rarity == "Mythic" then
+				resetPity = true
+			end
+			return c, resetPity
+		end
+	end
+
+	local fallback = pool[1] or Classes.List[1]
+	return fallback, fallback.rarity == "Mythic"
+end
+
+return Classes
+]]></ProtectedString>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="RBX000005">
+        <Properties>
+          <string name="Name">Elements</string>
+          <ProtectedString name="Source"><![CDATA[--!strict
+local Types = require(script.Parent.Types)
+
+export type ElementInfo = {
+	id: Types.ElementId,
+	label: string,
+	icon: string,
+	color: Color3,
+}
+
+local Elements: { [Types.ElementId]: ElementInfo } = {
+	phys = {
+		id = "phys",
+		label = "Физ",
+		icon = "👊",
+		color = Color3.fromRGB(239, 68, 68),
+	},
+	slash = {
+		id = "slash",
+		label = "Меч",
+		icon = "⚔️",
+		color = Color3.fromRGB(148, 163, 184),
+	},
+	fire = {
+		id = "fire",
+		label = "Огонь",
+		icon = "🔥",
+		color = Color3.fromRGB(249, 115, 22),
+	},
+	wind = {
+		id = "wind",
+		label = "Шторм",
+		icon = "⚡",
+		color = Color3.fromRGB(59, 130, 246),
+	},
+	void = {
+		id = "void",
+		label = "Пустота",
+		icon = "🌀",
+		color = Color3.fromRGB(6, 182, 212),
+	},
+	dark = {
+		id = "dark",
+		label = "Тень",
+		icon = "🌑",
+		color = Color3.fromRGB(139, 92, 246),
+	},
+	light = {
+		id = "light",
+		label = "Свет",
+		icon = "✨",
+		color = Color3.fromRGB(250, 204, 21),
+	},
+}
+
+return Elements
+]]></ProtectedString>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="RBX000006">
+        <Properties>
+          <string name="Name">Encounters</string>
+          <ProtectedString name="Source"><![CDATA[--!strict
+local Types = require(script.Parent.Types)
+
+local Encounters: { Types.EncounterDef } = {
+	{
+		floor = 1,
+		encounterType = "battle",
+		zone = "Этаж 1 • Заросшие Врата",
+		subtitle = "Бей в уязвимости ради 0.5 хода и сломай Ноги!",
+		enemy = {
+			name = "Проклятый Страж Врат",
+			title = "Порождение Бездны",
+			atk = 20,
+			specialName = "Топот Разрушения",
+			specialPart = "arms",
+			isBoss = false,
+			color = Color3.fromRGB(16, 185, 129),
+			parts = {
+				{
+					id = "legs",
+					name = "Корневые Ноги",
+					role = "Снимает уклонение, +45% по Ядру",
+					maxHp = 95,
+					weak = { "fire", "slash" },
+					resist = { "phys" },
+				},
+				{
+					id = "arms",
+					name = "Костяная Дубина",
+					role = "Отключает «Топот Разрушения»",
+					maxHp = 110,
+					weak = { "phys", "wind" },
+					resist = { "dark" },
+				},
+				{
+					id = "core",
+					name = "Ядро Проклятия",
+					role = "Уничтожь для победы",
+					maxHp = 195,
+					weak = { "light", "void" },
+					resist = {},
+					isCore = true,
+				},
+			},
+		},
+	},
+	{
+		floor = 2,
+		encounterType = "battle",
+		zone = "Этаж 2 • Обсидиановый Зал",
+		subtitle = "Элитный враг: сломай Клинок-Руку, чтобы сорвать Гильотину!",
+		enemy = {
+			name = "Алый Палач",
+			title = "Элитный Охотник",
+			atk = 26,
+			specialName = "Кровавая Гильотина",
+			specialPart = "arms",
+			isBoss = false,
+			color = Color3.fromRGB(239, 68, 68),
+			parts = {
+				{
+					id = "legs",
+					name = "Железные Поножи",
+					role = "Снижает уклонение и открывает Сердце",
+					maxHp = 125,
+					weak = { "phys", "wind" },
+					resist = { "slash" },
+				},
+				{
+					id = "arms",
+					name = "Гильотина (Рука)",
+					role = "Отключает «Кровавую Гильотину»",
+					maxHp = 140,
+					weak = { "slash", "light" },
+					resist = { "fire" },
+				},
+				{
+					id = "core",
+					name = "Алое Сердце",
+					role = "Уничтожь для победы",
+					maxHp = 260,
+					weak = { "dark", "void", "fire" },
+					resist = {},
+					isCore = true,
+				},
+			},
+		},
+	},
+	{
+		floor = 3,
+		encounterType = "event",
+		zone = "Этаж 3 • Святилище Монеты",
+		subtitle = "Костёр или честный риск на Монете Судьбы перед Боссом!",
+	},
+	{
+		floor = 4,
+		encounterType = "battle",
+		zone = "Этаж 4 • Трон Затмения (БОСС)",
+		subtitle = "Финальный Босс! Ломай Крылья и Когти, копи Chain Burst!",
+		enemy = {
+			name = "Владыка Затмения Малакор",
+			title = "ФИНАЛЬНЫЙ БОСС",
+			atk = 31,
+			specialName = "Коллапс Бездны",
+			specialPart = "arms",
+			isBoss = true,
+			color = Color3.fromRGB(168, 85, 247),
+			parts = {
+				{
+					id = "legs",
+					name = "Теневые Крылья",
+					role = "Убирает 20% уклонения + открывает Ядро",
+					maxHp = 160,
+					weak = { "wind", "fire" },
+					resist = { "dark" },
+				},
+				{
+					id = "arms",
+					name = "Когти Затмения",
+					role = "Отключает АоЕ «Коллапс Бездны»",
+					maxHp = 185,
+					weak = { "phys", "slash" },
+					resist = { "void" },
+				},
+				{
+					id = "core",
+					name = "Корона Затмения",
+					role = "Главная цель — уничтожь для победы",
+					maxHp = 390,
+					weak = { "light", "void", "dark" },
+					resist = {},
+					isCore = true,
+				},
+			},
+		},
+	},
+}
+
+return Encounters
+]]></ProtectedString>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="RBX000007">
+        <Properties>
+          <string name="Name">Net</string>
+          <ProtectedString name="Source"><![CDATA[--!strict
+-- Centralized RemoteEvent registry for Client <-> Server communication
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+
+local EVENT_NAMES = {
+	-- Lobby / Profile / Gacha
+	"RequestProfile",
+	"ProfileUpdated",
+	"RollClass",
+	"EquipClass",
+	"RedeemCode",
+	"ToastMessage",
+
+	-- Party / Co-op
+	"PartyAction", -- create | join | leave | start
+	"PartyUpdated",
+
+	-- Combat / QTE / Shuffle / Event
+	"CombatState",      -- Server -> Clients: full snapshot of active battle/run
+	"CombatAction",     -- Client -> Server: skill | pass | chain_burst | select_part
+	"QtePrompt",        -- Server -> Client(s): show QTE timing bar
+	"QteResponse",      -- Client -> Server: submit timing hit
+	"CutInEvent",       -- Server -> Clients: anime ultimate cut-in overlay
+	"ShufflePick",      -- Client -> Server: choose Shuffle Time card
+	"EventPick",        -- Client -> Server: rest | coin
+	"ReturnLobby",      -- Client -> Server: exit completed run
+}
+
+local Net = {}
+local remotesFolder: Folder? = nil
+
+local function getFolder(): Folder
+	if remotesFolder then
+		return remotesFolder
+	end
+	if RunService:IsServer() then
+		local existing = ReplicatedStorage:FindFirstChild("EclipseRemotes")
+		if existing and existing:IsA("Folder") then
+			remotesFolder = existing
+		else
+			local folder = Instance.new("Folder")
+			folder.Name = "EclipseRemotes"
+			folder.Parent = ReplicatedStorage
+			remotesFolder = folder
+		end
+		for _, name in ipairs(EVENT_NAMES) do
+			if not (remotesFolder :: Folder):FindFirstChild(name) then
+				local re = Instance.new("RemoteEvent")
+				re.Name = name
+				re.Parent = remotesFolder
+			end
+		end
+	else
+		remotesFolder = ReplicatedStorage:WaitForChild("EclipseRemotes") :: Folder
+	end
+	return remotesFolder :: Folder
+end
+
+function Net.Init()
+	getFolder()
+end
+
+function Net.Get(name: string): RemoteEvent
+	local folder = getFolder()
+	if RunService:IsServer() then
+		return folder:FindFirstChild(name) :: RemoteEvent
+	end
+	return folder:WaitForChild(name) :: RemoteEvent
+end
+
+return Net
+]]></ProtectedString>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="RBX000008">
+        <Properties>
+          <string name="Name">ShuffleCards</string>
+          <ProtectedString name="Source"><![CDATA[--!strict
+local Types = require(script.Parent.Types)
+
+local ShuffleCards = {}
+
+ShuffleCards.List = {
+	{
+		id = "overclock",
+		arcana = "Аркана Мага",
+		title = "+1 Ход в каждом раунде",
+		tag = "Экономика ходов",
+		desc = "Команда начинает каждый раунд с +1 дополнительным ромбом хода.",
+		effect = { extraTurn = 1 },
+	},
+	{
+		id = "limb_breaker",
+		arcana = "Аркана Силы",
+		title = "+45% урона по частям тела",
+		tag = "Тактика",
+		desc = "Все атаки по Ногам, Рукам и Крыльям врагов наносят на 45% больше урона.",
+		effect = { limbMult = 0.45 },
+	},
+	{
+		id = "vampire_crit",
+		arcana = "Аркана Дьявола",
+		title = "Криты лечат 12 HP",
+		tag = "Выживание",
+		desc = "Каждый критический удар или попадание в уязвимость лечит героя на 12 HP.",
+		effect = { critHeal = 12 },
+	},
+	{
+		id = "sp_siphon",
+		arcana = "Аркана Звезды",
+		title = "+14 SP за уязвимость",
+		tag = "Энергия",
+		desc = "Попадание в уязвимость врага восстанавливает герою +14 SP.",
+		effect = { weakSp = 14 },
+	},
+	{
+		id = "glass_cannon",
+		arcana = "Аркана Башни",
+		title = "+35% к урону и +15% Крит",
+		tag = "Урон",
+		desc = "Все герои наносят +35% урона и получают +15% к шансу крита.",
+		effect = { dmgMult = 0.35, critBonus = 15 },
+	},
+	{
+		id = "synergy_rush",
+		arcana = "Аркана Солнца",
+		title = "Быстрый Chain Burst + Хил",
+		tag = "Кооп-ульта",
+		desc = "Chain Burst копится в 1.6× быстрее + полное лечение всей команды.",
+		effect = { synergyMult = 0.6, fullHeal = true },
+	},
+} :: { Types.ShuffleCardDef }
+
+ShuffleCards.ById = {} :: { [string]: Types.ShuffleCardDef }
+for _, card in ipairs(ShuffleCards.List) do
+	ShuffleCards.ById[card.id] = card
+end
+
+function ShuffleCards.PickRandom(count: number): { Types.ShuffleCardDef }
+	local pool = table.clone(ShuffleCards.List)
+	local result: { Types.ShuffleCardDef } = {}
+	for _ = 1, math.min(count, #pool) do
+		local idx = math.random(1, #pool)
+		table.insert(result, table.remove(pool, idx) :: Types.ShuffleCardDef)
+	end
+	return result
+end
+
+return ShuffleCards
+]]></ProtectedString>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="RBX000009">
+        <Properties>
+          <string name="Name">Types</string>
+          <ProtectedString name="Source"><![CDATA[--!strict
+-- Shared Luau type definitions for ECLIPSE TOWER
+
+export type ElementId = "phys" | "slash" | "fire" | "wind" | "void" | "dark" | "light"
+export type Rarity = "Rare" | "Epic" | "Legendary" | "Mythic"
+export type TurnGemState = "full" | "half" | "empty"
+export type QteGrade = "perfect" | "good" | "miss"
+
+export type BuffSpec = {
+	atk: number?,
+	def: number?,
+	crit: number?,
+	turns: number,
+}
+
+export type SkillDef = {
+	id: string,
+	name: string,
+	element: ElementId,
+	spCost: number,
+	power: number,
+	halfTurn: boolean,
+	qte: boolean,
+	isUlt: boolean?,
+	aoeParts: boolean?,
+	limbBonus: number?,
+	actionType: ("attack" | "buff_self" | "buff_party" | "heal_party" | "shield_party" | "debuff_enemy")?,
+	buff: BuffSpec?,
+	amount: number?,
+	healParty: number?,
+	desc: string,
+}
+
+export type ClassDef = {
+	id: string,
+	name: string,
+	role: string,
+	rarity: Rarity,
+	weight: number,
+	color: Color3,
+	maxHp: number,
+	maxSp: number,
+	atk: number,
+	def: number,
+	crit: number,
+	passiveName: string,
+	passiveDesc: string,
+	quote: string,
+	skills: { SkillDef },
+}
+
+export type EnemyPartDef = {
+	id: "legs" | "arms" | "core",
+	name: string,
+	role: string,
+	maxHp: number,
+	weak: { ElementId },
+	resist: { ElementId },
+	isCore: boolean?,
+}
+
+export type EnemyDef = {
+	name: string,
+	title: string,
+	atk: number,
+	specialName: string,
+	specialPart: "arms" | "legs",
+	isBoss: boolean?,
+	color: Color3,
+	parts: { EnemyPartDef },
+}
+
+export type EncounterDef = {
+	floor: number,
+	encounterType: "battle" | "event",
+	zone: string,
+	subtitle: string,
+	enemy: EnemyDef?,
+}
+
+export type ShuffleCardDef = {
+	id: string,
+	arcana: string,
+	title: string,
+	tag: string,
+	desc: string,
+	effect: {
+		extraTurn: number?,
+		limbMult: number?,
+		critHeal: number?,
+		weakSp: number?,
+		dmgMult: number?,
+		critBonus: number?,
+		synergyMult: number?,
+		fullHeal: boolean?,
+	},
+}
+
+return {}
+]]></ProtectedString>
+        </Properties>
+      </Item>
+    </Item>
+  </Item>
+  <Item class="ServerScriptService" referent="RBX000011">
+    <Properties>
+      <string name="Name">ServerScriptService</string>
+    </Properties>
+    <Item class="Folder" referent="RBX000017">
+      <Properties>
+        <string name="Name">Server</string>
+      </Properties>
+      <Item class="ModuleScript" referent="RBX000012">
+        <Properties>
+          <string name="Name">ArenaBuilder</string>
+          <ProtectedString name="Source"><![CDATA[--!strict
+-- Procedural 3D Eclipse Arena + Multi-Part Boss Rig that visually breaks Legs/Arms in real time
+local Workspace = game:GetService("Workspace")
+local Debris = game:GetService("Debris")
+
+local ArenaBuilder = {}
+
+local ARENA_ORIGIN = Vector3.new(0, 12, 0)
+local arenaFolder: Folder? = nil
+local bossModel: Model? = nil
+
+local function makePart(props: {
+	Name: string,
+	Size: Vector3,
+	CFrame: CFrame,
+	Color: Color3,
+	Material: Enum.Material?,
+	Anchored: boolean?,
+	CanCollide: boolean?,
+	Transparency: number?,
+	Shape: Enum.PartType?,
+	Parent: Instance,
+}): Part
+	local p = Instance.new("Part")
+	p.Name = props.Name
+	p.Size = props.Size
+	p.CFrame = props.CFrame
+	p.Color = props.Color
+	p.Material = props.Material or Enum.Material.SmoothPlastic
+	p.Anchored = if props.Anchored ~= nil then props.Anchored else true
+	p.CanCollide = if props.CanCollide ~= nil then props.CanCollide else true
+	p.Transparency = props.Transparency or 0
+	if props.Shape then
+		p.Shape = props.Shape
+	end
+	p.TopSurface = Enum.SurfaceType.Smooth
+	p.BottomSurface = Enum.SurfaceType.Smooth
+	p.Parent = props.Parent
+	return p
+end
+
+function ArenaBuilder.Init()
+	local existing = Workspace:FindFirstChild("EclipseArena")
+	if existing then
+		existing:Destroy()
+	end
+
+	local folder = Instance.new("Folder")
+	folder.Name = "EclipseArena"
+	folder.Parent = Workspace
+	arenaFolder = folder
+
+	-- Main circular obsidian arena floor
+	makePart({
+		Name = "ArenaFloor",
+		Shape = Enum.PartType.Cylinder,
+		Size = Vector3.new(2, 76, 76),
+		CFrame = CFrame.new(ARENA_ORIGIN) * CFrame.Angles(0, 0, math.rad(90)),
+		Color = Color3.fromRGB(22, 24, 34),
+		Material = Enum.Material.Slate,
+		Parent = folder,
+	})
+
+	-- Glowing inner ring
+	makePart({
+		Name = "EclipseRing",
+		Shape = Enum.PartType.Cylinder,
+		Size = Vector3.new(2.15, 52, 52),
+		CFrame = CFrame.new(ARENA_ORIGIN) * CFrame.Angles(0, 0, math.rad(90)),
+		Color = Color3.fromRGB(79, 70, 229),
+		Material = Enum.Material.Neon,
+		Transparency = 0.65,
+		CanCollide = false,
+		Parent = folder,
+	})
+
+	-- 6 Atmospheric Pillars around the perimeter
+	for i = 1, 6 do
+		local angle = math.rad((i - 1) * 60 + 30)
+		local pos = ARENA_ORIGIN + Vector3.new(math.cos(angle) * 34, 11, math.sin(angle) * 34)
+		makePart({
+			Name = "Pillar_" .. tostring(i),
+			Size = Vector3.new(4, 22, 4),
+			CFrame = CFrame.new(pos),
+			Color = Color3.fromRGB(32, 34, 48),
+			Material = Enum.Material.Cobblestone,
+			Parent = folder,
+		})
+		local crystal = makePart({
+			Name = "Crystal_" .. tostring(i),
+			Size = Vector3.new(2.2, 3.6, 2.2),
+			CFrame = CFrame.new(pos + Vector3.new(0, 13.5, 0)) * CFrame.Angles(0, angle, math.rad(15)),
+			Color = Color3.fromRGB(168, 85, 247),
+			Material = Enum.Material.Neon,
+			CanCollide = false,
+			Parent = folder,
+		})
+		local light = Instance.new("PointLight")
+		light.Color = Color3.fromRGB(168, 85, 247)
+		light.Range = 28
+		light.Brightness = 1.6
+		light.Parent = crystal
+	end
+
+	-- SpawnLocation on hero side
+	local spawnLoc = Instance.new("SpawnLocation")
+	spawnLoc.Name = "ArenaSpawn"
+	spawnLoc.Size = Vector3.new(12, 1, 8)
+	spawnLoc.CFrame = CFrame.new(ARENA_ORIGIN + Vector3.new(0, 1.5, 18))
+	spawnLoc.Anchored = true
+	spawnLoc.Transparency = 0.75
+	spawnLoc.Color = Color3.fromRGB(59, 130, 246)
+	spawnLoc.Parent = folder
+end
+
+-- Place party players neatly on the Hero line facing the Boss
+function ArenaBuilder.PositionParty(players: { Player })
+	for i, plr in ipairs(players) do
+		local char = plr.Character
+		if char then
+			local hrp = char:FindFirstChild("HumanoidRootPart") :: BasePart?
+			if hrp then
+				local offsetX = (i - (#players + 1) / 2) * 5.5
+				local heroPos = ARENA_ORIGIN + Vector3.new(offsetX, 4.5, 15)
+				local lookAt = ARENA_ORIGIN + Vector3.new(0, 4.5, -14)
+				hrp.CFrame = CFrame.lookAt(heroPos, lookAt)
+			end
+		end
+	end
+end
+
+function ArenaBuilder.ClearBoss()
+	if bossModel then
+		bossModel:Destroy()
+		bossModel = nil
+	end
+end
+
+-- Spawn a stylized multi-part 3D Boss with tagged Legs / Arms / Core
+function ArenaBuilder.SpawnBoss(name: string, color: Color3, isBoss: boolean)
+	ArenaBuilder.ClearBoss()
+	if not arenaFolder then
+		ArenaBuilder.Init()
+	end
+
+	local model = Instance.new("Model")
+	model.Name = "ActiveBoss"
+	model.Parent = arenaFolder
+	bossModel = model
+
+	local scale = isBoss and 1.35 or 1.0
+	local basePos = ARENA_ORIGIN + Vector3.new(0, 1.2, -14)
+
+	-- Legs Group
+	local legsFolder = Instance.new("Folder")
+	legsFolder.Name = "Part_legs"
+	legsFolder.Parent = model
+	makePart({
+		Name = "LeftLeg",
+		Size = Vector3.new(2.2, 6.5, 2.2) * scale,
+		CFrame = CFrame.new(basePos + Vector3.new(-2.2 * scale, 3.25 * scale, 0)),
+		Color = Color3.fromRGB(45, 48, 62),
+		Material = Enum.Material.Metal,
+		Parent = legsFolder,
+	})
+	makePart({
+		Name = "RightLeg",
+		Size = Vector3.new(2.2, 6.5, 2.2) * scale,
+		CFrame = CFrame.new(basePos + Vector3.new(2.2 * scale, 3.25 * scale, 0)),
+		Color = Color3.fromRGB(45, 48, 62),
+		Material = Enum.Material.Metal,
+		Parent = legsFolder,
+	})
+
+	-- Core / Torso + Glowing Head
+	local coreFolder = Instance.new("Folder")
+	coreFolder.Name = "Part_core"
+	coreFolder.Parent = model
+	local torso = makePart({
+		Name = "Torso",
+		Size = Vector3.new(6.2, 6.8, 3.6) * scale,
+		CFrame = CFrame.new(basePos + Vector3.new(0, 9.6 * scale, 0)),
+		Color = Color3.fromRGB(30, 32, 45),
+		Material = Enum.Material.Granite,
+		Parent = coreFolder,
+	})
+	local coreOrb = makePart({
+		Name = "CoreOrb",
+		Shape = Enum.PartType.Ball,
+		Size = Vector3.new(3.2, 3.2, 3.2) * scale,
+		CFrame = CFrame.new(basePos + Vector3.new(0, 10.2 * scale, 1.5 * scale)),
+		Color = color,
+		Material = Enum.Material.Neon,
+		CanCollide = false,
+		Parent = coreFolder,
+	})
+	makePart({
+		Name = "CrownHead",
+		Size = Vector3.new(3.8, 3.8, 3.8) * scale,
+		CFrame = CFrame.new(basePos + Vector3.new(0, 15.2 * scale, 0)),
+		Color = color,
+		Material = Enum.Material.Neon,
+		Parent = coreFolder,
+	})
+
+	-- Arms / Weapon Group
+	local armsFolder = Instance.new("Folder")
+	armsFolder.Name = "Part_arms"
+	armsFolder.Parent = model
+	makePart({
+		Name = "LeftArm",
+		Size = Vector3.new(2.2, 7.2, 2.2) * scale,
+		CFrame = CFrame.new(basePos + Vector3.new(-4.8 * scale, 9.5 * scale, 0.8 * scale)) * CFrame.Angles(math.rad(-20), 0, math.rad(12)),
+		Color = color,
+		Material = Enum.Material.Glass,
+		Parent = armsFolder,
+	})
+	makePart({
+		Name = "RightWeaponArm",
+		Size = Vector3.new(2.2, 8.8, 2.2) * scale,
+		CFrame = CFrame.new(basePos + Vector3.new(4.8 * scale, 9.5 * scale, 1.4 * scale)) * CFrame.Angles(math.rad(-35), 0, math.rad(-14)),
+		Color = color,
+		Material = Enum.Material.Neon,
+		Parent = armsFolder,
+	})
+
+	model.PrimaryPart = torso
+
+	-- Floating 3D Boss Nameplate
+	local bb = Instance.new("BillboardGui")
+	bb.Size = UDim2.fromOffset(260, 44)
+	bb.StudsOffset = Vector3.new(0, 7.5 * scale, 0)
+	bb.AlwaysOnTop = true
+	bb.Parent = coreOrb
+
+	local lbl = Instance.new("TextLabel")
+	lbl.Size = UDim2.fromScale(1, 1)
+	lbl.BackgroundTransparency = 1
+	lbl.Text = name
+	lbl.TextColor3 = Color3.new(1, 1, 1)
+	lbl.TextStrokeTransparency = 0.2
+	lbl.Font = Enum.Font.GothamBlack
+	lbl.TextScaled = true
+	lbl.Parent = bb
+end
+
+-- Visually shatter a broken part ("legs" | "arms" | "core")
+function ArenaBuilder.BreakPartVisual(partId: string)
+	if not bossModel then
+		return
+	end
+	local group = bossModel:FindFirstChild("Part_" .. partId)
+	if not group then
+		return
+	end
+	for _, child in ipairs(group:GetChildren()) do
+		if child:IsA("BasePart") then
+			child.Transparency = 0.82
+			child.Color = Color3.fromRGB(70, 70, 80)
+			child.Material = Enum.Material.ForceField
+
+			local exp = Instance.new("ParticleEmitter")
+			exp.Color = ColorSequence.new(Color3.fromRGB(250, 204, 21), Color3.fromRGB(239, 68, 68))
+			exp.Rate = 0
+			exp.Speed = NumberRange.new(12, 26)
+			exp.Lifetime = NumberRange.new(0.4, 0.75)
+			exp.Parent = child
+			exp:Emit(22)
+			Debris:AddItem(exp, 1.2)
+		end
+	end
+end
+
+function ArenaBuilder.GetBattleCameraCFrames(): (CFrame, CFrame)
+	local camPos = ARENA_ORIGIN + Vector3.new(16, 15, 26)
+	local lookAt = ARENA_ORIGIN + Vector3.new(0, 7, -6)
+	return CFrame.lookAt(camPos, lookAt), CFrame.new(lookAt)
+end
+
+return ArenaBuilder
+]]></ProtectedString>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="RBX000013">
+        <Properties>
+          <string name="Name">CombatEngine</string>
+          <ProtectedString name="Source"><![CDATA[--!strict
+-- Server-Authoritative Turn-Based Roguelike Combat Engine
+-- Implements Press Turn (0.5/1.0 gems), Multi-Part Limb Breaking, Server-Verified QTE,
+-- Co-op Chain Burst, AI Squadmates, Shuffle Time, and Floor Events.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Types = require(Shared:WaitForChild("Types"))
+local Classes = require(Shared:WaitForChild("Classes"))
+local Elements = require(Shared:WaitForChild("Elements"))
+local Encounters = require(Shared:WaitForChild("Encounters"))
+local ShuffleCards = require(Shared:WaitForChild("ShuffleCards"))
+local Net = require(Shared:WaitForChild("Net"))
+
+local ProfileService = require(script.Parent.ProfileService)
+local PartyService = require(script.Parent.PartyService)
+local ArenaBuilder = require(script.Parent.ArenaBuilder)
+
+type HeroUnit = {
+	uid: string,
+	userId: number?, -- nil if AI squadmate
+	name: string,
+	classId: string,
+	isAI: boolean,
+	maxHp: number,
+	hp: number,
+	maxSp: number,
+	sp: number,
+	atk: number,
+	def: number,
+	crit: number,
+	shield: number,
+	gutsUsed: boolean,
+	buffs: { atk: number, def: number, crit: number, turns: number },
+}
+
+type EnemyPartState = {
+	id: "legs" | "arms" | "core",
+	name: string,
+	role: string,
+	maxHp: number,
+	hp: number,
+	weak: { Types.ElementId },
+	resist: { Types.ElementId },
+	isCore: boolean?,
+	broken: boolean,
+}
+
+type EnemyIntent = {
+	intentType: "normal" | "special",
+	name: string,
+	dmgMult: number,
+	aoe: boolean,
+	desc: string,
+}
+
+type ActiveRun = {
+	partyId: string,
+	memberIds: { number },
+	screen: "battle" | "shuffle" | "event" | "victory" | "defeat",
+	floorIdx: number,
+	heroes: { HeroUnit },
+	synergy: number,
+	mods: {
+		extraTurn: number,
+		limbMult: number,
+		critHeal: number,
+		weakSp: number,
+		dmgMult: number,
+		critBonus: number,
+		synergyMult: number,
+	},
+	relics: { { id: string, title: string } },
+	stats: {
+		totalDamage: number,
+		weaknessesHit: number,
+		critsLanded: number,
+		partsBroken: number,
+		parriesPerfect: number,
+	},
+	-- Battle fields
+	zone: string,
+	subtitle: string,
+	round: number,
+	phase: "player" | "busy" | "enemy",
+	maxTurns: number,
+	turnGems: { Types.TurnGemState },
+	activeHeroIdx: number,
+	selectedPartId: string,
+	enemy: {
+		name: string,
+		title: string,
+		atk: number,
+		specialName: string,
+		isBoss: boolean,
+		color: Color3,
+		parts: { EnemyPartState },
+		debuffs: { defDown: number, turns: number },
+		intent: EnemyIntent,
+	}?,
+	log: { string },
+	-- Shuffle & Event fields
+	shuffleChoices: { Types.ShuffleCardDef }?,
+	eventResult: { title: string, text: string }?,
+	-- Pending QTE
+	pendingQte: {
+		token: string,
+		expectedUserIds: { [number]: boolean },
+		results: { [number]: Types.QteGrade },
+		center: number,
+		perfHalf: number,
+		goodHalf: number,
+		speed: number,
+		startedAt: number,
+	}?,
+}
+
+local CombatEngine = {}
+local runsByParty: { [string]: ActiveRun } = {}
+local playerRunMap: { [number]: string } = {}
+
+local AI_FALLBACK_CLASSES = { "ogre", "healer", "swordsman", "stormblade" }
+
+local function getRunPlayers(run: ActiveRun): { Player }
+	local out: { Player } = {}
+	for _, uid in ipairs(run.memberIds) do
+		local plr = Players:GetPlayerByUserId(uid)
+		if plr then
+			table.insert(out, plr)
+		end
+	end
+	return out
+end
+
+local function addLog(run: ActiveRun, msg: string)
+	table.insert(run.log, 1, msg)
+	if #run.log > 20 then
+		table.remove(run.log)
+	end
+end
+
+local function broadcastRun(run: ActiveRun)
+	local camCF, _ = ArenaBuilder.GetBattleCameraCFrames()
+	local payload = {
+		screen = run.screen,
+		floorIdx = run.floorIdx,
+		zone = run.zone,
+		subtitle = run.subtitle,
+		round = run.round,
+		phase = run.phase,
+		turnGems = run.turnGems,
+		activeHeroIdx = run.activeHeroIdx,
+		selectedPartId = run.selectedPartId,
+		synergy = run.synergy,
+		heroes = run.heroes,
+		enemy = run.enemy,
+		relics = run.relics,
+		log = run.log,
+		shuffleChoices = run.shuffleChoices,
+		eventResult = run.eventResult,
+		stats = run.stats,
+		battleCamCF = camCF,
+	}
+	local remote = Net.Get("CombatState")
+	for _, plr in ipairs(getRunPlayers(run)) do
+		remote:FireClient(plr, payload)
+	end
+end
+
+local function pickEnemyIntent(enemy: any): EnemyIntent
+	local armsBroken = false
+	for _, p in ipairs(enemy.parts) do
+		if p.id == "arms" and p.broken then
+			armsBroken = true
+		end
+	end
+	if not armsBroken and math.random() < 0.48 then
+		return {
+			intentType = "special",
+			name = enemy.specialName,
+			dmgMult = enemy.isBoss and 1.35 or 1.28,
+			aoe = enemy.isBoss,
+			desc = enemy.isBoss and "Мощная АоЕ атака! Сломай Когти!" or "Тяжёлый удар! Сломай Руку/Оружие!",
+		}
+	end
+	return {
+		intentType = "normal",
+		name = "Яростный Выпад",
+		dmgMult = 1.0,
+		aoe = false,
+		desc = "Атака по одному герою (можно спарировать!).",
+	}
+end
+
+local function consumeTurn(run: ActiveRun, isHalf: boolean)
+	local gems = run.turnGems
+	if isHalf then
+		for i, g in ipairs(gems) do
+			if g == "full" then
+				gems[i] = "half"
+				return
+			end
+		end
+		for i, g in ipairs(gems) do
+			if g == "half" then
+				gems[i] = "empty"
+				return
+			end
+		end
+	else
+		for i, g in ipairs(gems) do
+			if g == "half" then
+				gems[i] = "empty"
+				return
+			end
+		end
+		for i, g in ipairs(gems) do
+			if g == "full" then
+				gems[i] = "empty"
+				return
+			end
+		end
+	end
+end
+
+local function hasTurnsLeft(run: ActiveRun): boolean
+	for _, g in ipairs(run.turnGems) do
+		if g ~= "empty" then
+			return true
+		end
+	end
+	return false
+end
+
+local function advanceActiveHero(run: ActiveRun)
+	local n = #run.heroes
+	for offset = 1, n do
+		local idx = ((run.activeHeroIdx - 1 + offset) % n) + 1
+		if run.heroes[idx].hp > 0 then
+			run.activeHeroIdx = idx
+			return
+		end
+	end
+end
+
+local function ensureValidTarget(run: ActiveRun)
+	if not run.enemy then
+		return
+	end
+	for _, p in ipairs(run.enemy.parts) do
+		if p.id == run.selectedPartId and not p.broken then
+			return
+		end
+	end
+	for _, p in ipairs(run.enemy.parts) do
+		if not p.broken then
+			run.selectedPartId = p.id
+			return
+		end
+	end
+end
+
+-- Server-timed QTE prompt (validates elapsed time against moving cursor speed)
+local function runServerQte(
+	run: ActiveRun,
+	targetPlayers: { Player },
+	mode: "attack" | "parry",
+	title: string,
+	desc: string,
+	speed: number
+): Types.QteGrade
+	if #targetPlayers == 0 then
+		return "good"
+	end
+
+	local token = tostring(os.clock()) .. "_" .. tostring(math.random(1000, 9999))
+	local center = 52 + math.random() * 20
+	local perfHalf = mode == "parry" and 9.0 or 8.0
+	local goodHalf = mode == "parry" and 18.5 or 17.5
+
+	local expected: { [number]: boolean } = {}
+	for _, plr in ipairs(targetPlayers) do
+		expected[plr.UserId] = true
+	end
+
+	run.pendingQte = {
+		token = token,
+		expectedUserIds = expected,
+		results = {},
+		center = center,
+		perfHalf = perfHalf,
+		goodHalf = goodHalf,
+		speed = speed,
+		startedAt = os.clock(),
+	}
+
+	local qteRemote = Net.Get("QtePrompt")
+	for _, plr in ipairs(targetPlayers) do
+		qteRemote:FireClient(plr, {
+			token = token,
+			mode = mode,
+			title = title,
+			desc = desc,
+			center = center,
+			perfHalf = perfHalf,
+			goodHalf = goodHalf,
+			speed = speed,
+		})
+	end
+
+	local maxDuration = (1.0 / speed) + 0.35
+	local deadline = os.clock() + maxDuration
+	while os.clock() < deadline do
+		local pq = run.pendingQte
+		if not pq then
+			break
+		end
+		local allDone = true
+		for uid in pairs(pq.expectedUserIds) do
+			if not pq.results[uid] then
+				allDone = false
+				break
+			end
+		end
+		if allDone then
+			break
+		end
+		task.wait(0.05)
+	end
+
+	-- Pick best grade among participating players (co-op friendly!)
+	local best: Types.QteGrade = "miss"
+	if run.pendingQte then
+		for _, grade in pairs(run.pendingQte.results) do
+			if grade == "perfect" then
+				best = "perfect"
+				break
+			elseif grade == "good" then
+				best = "good"
+			end
+		end
+	end
+	run.pendingQte = nil
+	return best
+end
+
+function CombatEngine.HandleQteResponse(player: Player, token: string, clientPos: number)
+	local pid = playerRunMap[player.UserId]
+	if not pid then
+		return
+	end
+	local run = runsByParty[pid]
+	if not run or not run.pendingQte then
+		return
+	end
+	local pq = run.pendingQte
+	if pq.token ~= token or not pq.expectedUserIds[player.UserId] or pq.results[player.UserId] then
+		return
+	end
+
+	-- Server-side sanity verification (tolerates normal network latency)
+	local elapsed = os.clock() - pq.startedAt
+	local serverExpectedPos = elapsed * 100 * pq.speed
+	local clampedPos = if math.abs(clientPos - serverExpectedPos) <= 24 then clientPos else serverExpectedPos
+	local dist = math.abs(clampedPos - pq.center)
+
+	if dist <= pq.perfHalf then
+		pq.results[player.UserId] = "perfect"
+	elseif dist <= pq.goodHalf then
+		pq.results[player.UserId] = "good"
+	else
+		pq.results[player.UserId] = "miss"
+	end
+end
+
+-- Forward declarations
+local enterFloor: (ActiveRun, number) -> ()
+local finishPlayerAction: (ActiveRun) -> ()
+local executeSkill: (ActiveRun, HeroUnit, Types.SkillDef, Player?) -> ()
+
+local function endRun(run: ActiveRun, won: boolean)
+	run.screen = won and "victory" or "defeat"
+	run.phase = "busy"
+	ArenaBuilder.ClearBoss()
+
+	local humanCount = #run.memberIds
+	for _, plr in ipairs(getRunPlayers(run)) do
+		ProfileService.GrantRunReward(plr, won, humanCount)
+	end
+	broadcastRun(run)
+end
+
+local function handleBattleWin(run: ActiveRun)
+	ArenaBuilder.ClearBoss()
+	if run.floorIdx + 1 > #Encounters then
+		endRun(run, true)
+		return
+	end
+	run.shuffleChoices = ShuffleCards.PickRandom(3)
+	run.screen = "shuffle"
+	run.phase = "player"
+	broadcastRun(run)
+end
+
+local function runEnemyTurn(run: ActiveRun)
+	local enemy = run.enemy
+	if not enemy then
+		return
+	end
+	run.phase = "enemy"
+	broadcastRun(run)
+	task.wait(0.45)
+
+	local aliveHeroes: { HeroUnit } = {}
+	for _, h in ipairs(run.heroes) do
+		if h.hp > 0 then
+			table.insert(aliveHeroes, h)
+		end
+	end
+	if #aliveHeroes == 0 then
+		endRun(run, false)
+		return
+	end
+
+	local intent = enemy.intent
+	local targets: { HeroUnit } = if intent.aoe
+		then aliveHeroes
+		else { aliveHeroes[math.random(1, #aliveHeroes)] }
+
+	-- Send Parry QTE to targeted human players (or leader if AI targeted)
+	local parryPlayers: { Player } = {}
+	for _, h in ipairs(targets) do
+		if h.userId then
+			local plr = Players:GetPlayerByUserId(h.userId)
+			if plr then
+				table.insert(parryPlayers, plr)
+			end
+		end
+	end
+	if #parryPlayers == 0 then
+		local humans = getRunPlayers(run)
+		if humans[1] then
+			table.insert(parryPlayers, humans[1])
+		end
+	end
+
+	local parryGrade = runServerQte(
+		run,
+		parryPlayers,
+		"parry",
+		string.format("%s: «%s»", enemy.name, intent.name),
+		"Поймай золотую зону: -65% урона + 18% Chain Burst!",
+		intent.intentType == "special" and 1.18 or 1.05
+	)
+
+	local dmgMult = 1.0
+	if parryGrade == "perfect" then
+		dmgMult = 0.35
+		run.stats.parriesPerfect += 1
+		run.synergy = math.min(100, run.synergy + 18)
+		addLog(run, "🛡 ИДЕАЛЬНОЕ ПАРИРОВАНИЕ! Урон снижен на 65%, +18% Chain Burst!")
+	elseif parryGrade == "good" then
+		dmgMult = 0.70
+		run.synergy = math.min(100, run.synergy + 8)
+		addLog(run, "🛡 Блок! Урон снижен на 30%.")
+	end
+
+	local legsBroken = false
+	for _, p in ipairs(enemy.parts) do
+		if p.id == "legs" and p.broken then
+			legsBroken = true
+		end
+	end
+
+	for _, h in ipairs(targets) do
+		local raw = enemy.atk * intent.dmgMult * dmgMult * (legsBroken and 0.85 or 1.0)
+		raw *= (1 - (h.buffs.def or 0))
+		raw = math.max(4, math.round(raw - h.def * 0.35))
+
+		local rem = raw
+		if h.shield > 0 then
+			local absorbed = math.min(h.shield, rem)
+			h.shield -= absorbed
+			rem -= absorbed
+		end
+
+		h.hp = math.max(0, h.hp - rem)
+		if h.hp == 0 and h.classId == "swordsman" and not h.gutsUsed then
+			h.hp = 1
+			h.gutsUsed = true
+			h.buffs.atk = math.max(h.buffs.atk, 0.40)
+			h.buffs.turns = math.max(h.buffs.turns, 2)
+			addLog(run, "🔥 " .. h.name .. " выжил с 1 HP (Berserker Will)!")
+		end
+	end
+
+	addLog(run, string.format("👹 %s использовал «%s».", enemy.name, intent.name))
+
+	local anyAlive = false
+	for _, h in ipairs(run.heroes) do
+		if h.hp > 0 then
+			anyAlive = true
+			break
+		end
+	end
+	if not anyAlive then
+		endRun(run, false)
+		return
+	end
+
+	-- Next player round
+	run.round += 1
+	if enemy.debuffs.turns > 0 then
+		enemy.debuffs.turns -= 1
+		if enemy.debuffs.turns == 0 then
+			enemy.debuffs.defDown = 0
+		end
+	end
+
+	local hasHealer = false
+	for _, h in ipairs(run.heroes) do
+		if h.hp > 0 and h.classId == "healer" then
+			hasHealer = true
+		end
+	end
+
+	for _, h in ipairs(run.heroes) do
+		if h.buffs.turns > 0 then
+			h.buffs.turns -= 1
+			if h.buffs.turns == 0 then
+				h.buffs = { atk = 0, def = 0, crit = 0, turns = 0 }
+			end
+		end
+		if h.hp > 0 and hasHealer then
+			h.hp = math.min(h.maxHp, h.hp + 6)
+			h.sp = math.min(h.maxSp, h.sp + 4)
+		end
+	end
+
+	enemy.intent = pickEnemyIntent(enemy)
+	run.turnGems = table.create(run.maxTurns, "full")
+	for i, h in ipairs(run.heroes) do
+		if h.hp > 0 then
+			run.activeHeroIdx = i
+			break
+		end
+	end
+	run.phase = "player"
+	broadcastRun(run)
+
+	local nextHero = run.heroes[run.activeHeroIdx]
+	if nextHero and nextHero.isAI then
+		task.delay(0.55, function()
+			if runsByParty[run.partyId] and run.screen == "battle" and run.phase == "player" then
+				local def = Classes.Get(nextHero.classId)
+				executeSkill(run, nextHero, def.skills[1], nil)
+			end
+		end)
+	end
+end
+
+finishPlayerAction = function(run: ActiveRun)
+	if not hasTurnsLeft(run) then
+		runEnemyTurn(run)
+		return
+	end
+	advanceActiveHero(run)
+	run.phase = "player"
+	broadcastRun(run)
+
+	local active = run.heroes[run.activeHeroIdx]
+	if active and active.isAI then
+		task.delay(0.55, function()
+			if not runsByParty[run.partyId] or run.screen ~= "battle" or run.phase ~= "player" then
+				return
+			end
+			local def = Classes.Get(active.classId)
+			-- Simple smart AI: heal low ally, else hit weakness, else basic attack
+			for _, h in ipairs(run.heroes) do
+				if h.hp > 0 and h.hp < h.maxHp * 0.58 then
+					for _, sk in ipairs(def.skills) do
+						if sk.actionType == "heal_party" and active.sp >= sk.spCost then
+							executeSkill(run, active, sk, nil)
+							return
+						end
+					end
+				end
+			end
+			ensureValidTarget(run)
+			if run.enemy then
+				local targetPart: EnemyPartState? = nil
+				for _, p in ipairs(run.enemy.parts) do
+					if p.id == run.selectedPartId then
+						targetPart = p
+						break
+					end
+				end
+				if targetPart then
+					for _, sk in ipairs(def.skills) do
+						if sk.actionType == "attack" and active.sp >= sk.spCost and table.find(targetPart.weak, sk.element) then
+							executeSkill(run, active, sk, nil)
+							return
+						end
+					end
+				end
+			end
+			executeSkill(run, active, def.skills[1], nil)
+		end)
+	end
+end
+
+executeSkill = function(run: ActiveRun, hero: HeroUnit, skill: Types.SkillDef, actingPlayer: Player?)
+	local enemy = run.enemy
+	if not enemy then
+		return
+	end
+
+	run.phase = "busy"
+	hero.sp = math.max(0, hero.sp - skill.spCost)
+
+	-- Support / Buff / Debuff skills cost 0.5 Turn
+	if skill.actionType == "buff_self" and skill.buff then
+		hero.buffs.atk = math.max(hero.buffs.atk, skill.buff.atk or 0)
+		hero.buffs.def = math.max(hero.buffs.def, skill.buff.def or 0)
+		hero.buffs.crit = math.max(hero.buffs.crit, skill.buff.crit or 0)
+		hero.buffs.turns = skill.buff.turns
+		addLog(run, string.format("✨ %s усиливает себя «%s» (0.5 хода)!", hero.name, skill.name))
+		consumeTurn(run, true)
+		broadcastRun(run)
+		task.wait(0.25)
+		finishPlayerAction(run)
+		return
+	elseif skill.actionType == "buff_party" and skill.buff then
+		for _, h in ipairs(run.heroes) do
+			if h.hp > 0 then
+				h.buffs.atk = math.max(h.buffs.atk, skill.buff.atk or 0)
+				h.buffs.def = math.max(h.buffs.def, skill.buff.def or 0)
+				h.buffs.crit = math.max(h.buffs.crit, skill.buff.crit or 0)
+				h.buffs.turns = skill.buff.turns
+			end
+		end
+		addLog(run, string.format("✨ %s баффает команду «%s» (0.5 хода)!", hero.name, skill.name))
+		consumeTurn(run, true)
+		broadcastRun(run)
+		task.wait(0.25)
+		finishPlayerAction(run)
+		return
+	elseif skill.actionType == "heal_party" and skill.amount then
+		for _, h in ipairs(run.heroes) do
+			if h.hp > 0 then
+				h.hp = math.min(h.maxHp, h.hp + skill.amount)
+			end
+		end
+		addLog(run, string.format("💚 %s лечит команду на +%d HP (0.5 хода)!", hero.name, skill.amount))
+		consumeTurn(run, true)
+		broadcastRun(run)
+		task.wait(0.25)
+		finishPlayerAction(run)
+		return
+	elseif skill.actionType == "shield_party" and skill.amount then
+		for _, h in ipairs(run.heroes) do
+			if h.hp > 0 then
+				h.shield += skill.amount
+			end
+		end
+		addLog(run, string.format("🛡 %s накладывает Барьер +%d на команду (0.5 хода)!", hero.name, skill.amount))
+		consumeTurn(run, true)
+		broadcastRun(run)
+		task.wait(0.25)
+		finishPlayerAction(run)
+		return
+	elseif skill.actionType == "debuff_enemy" and skill.buff then
+		enemy.debuffs.defDown = math.max(enemy.debuffs.defDown, skill.buff.def or 0.30)
+		enemy.debuffs.turns = skill.buff.turns
+		addLog(run, string.format("🌑 %s ослабляет броню врага на -30%% (0.5 хода)!", hero.name))
+		consumeTurn(run, true)
+		broadcastRun(run)
+		task.wait(0.25)
+		finishPlayerAction(run)
+		return
+	end
+
+	-- Ultimate anime cut-in broadcast
+	if skill.isUlt then
+		local def = Classes.Get(hero.classId)
+		local cutInRemote = Net.Get("CutInEvent")
+		for _, plr in ipairs(getRunPlayers(run)) do
+			cutInRemote:FireClient(plr, {
+				sub = "ULTIMATE • " .. string.upper(def.name),
+				title = string.upper(skill.name),
+				quote = def.quote,
+				color = def.color,
+			})
+		end
+		if hero.classId == "swordsman" then
+			hero.hp = math.max(1, hero.hp - 15)
+		end
+		task.wait(1.1)
+	end
+
+	-- Attack QTE (only for human-controlled hero)
+	local qteGrade: Types.QteGrade = "good"
+	if skill.qte and actingPlayer then
+		qteGrade = runServerQte(
+			run,
+			{ actingPlayer },
+			"attack",
+			skill.name,
+			"Золотая зона = +35% урона + КРИТ (0.5 хода)!",
+			skill.isUlt and 1.05 or 1.16
+		)
+	end
+
+	ensureValidTarget(run)
+	local targets: { EnemyPartState } = {}
+	if skill.aoeParts then
+		for _, p in ipairs(enemy.parts) do
+			if not p.broken then
+				table.insert(targets, p)
+			end
+		end
+	else
+		for _, p in ipairs(enemy.parts) do
+			if p.id == run.selectedPartId and not p.broken then
+				table.insert(targets, p)
+				break
+			end
+		end
+	end
+
+	local legsBroken = false
+	for _, p in ipairs(enemy.parts) do
+		if p.id == "legs" and p.broken then
+			legsBroken = true
+		end
+	end
+
+	local triggeredHalfTurn = false
+	for _, part in ipairs(targets) do
+		if not legsBroken and enemy.isBoss and not skill.isUlt and qteGrade ~= "perfect" and math.random() < 0.14 then
+			addLog(run, "💨 Босс уклонился! Сломай Крылья/Ноги, чтобы убрать уклонение.")
+			continue
+		end
+
+		local isWeak = table.find(part.weak, skill.element) ~= nil
+		local isResist = table.find(part.resist, skill.element) ~= nil
+
+		local mult = skill.power * (1 + hero.buffs.atk + run.mods.dmgMult)
+		if hero.classId == "ogre" and hero.hp < hero.maxHp * 0.55 then
+			mult *= 1.30
+		end
+		if hero.classId == "monarch" and enemy.debuffs.turns > 0 then
+			mult *= 1.30
+		end
+		if part.isCore and legsBroken then
+			mult *= 1.45
+		end
+		if not part.isCore then
+			mult *= ((skill.limbBonus or 1.0) + run.mods.limbMult)
+			if hero.classId == "ogre" then
+				mult *= 1.25
+			end
+		end
+		if enemy.debuffs.defDown > 0 then
+			mult *= (1 + enemy.debuffs.defDown)
+		end
+
+		if isWeak then
+			mult *= (hero.classId == "infinity" and 1.65 or 1.45)
+			triggeredHalfTurn = true
+			run.stats.weaknessesHit += 1
+		elseif isResist then
+			mult *= 0.60
+		end
+
+		if qteGrade == "perfect" then
+			mult *= 1.35
+		elseif qteGrade == "miss" then
+			mult *= 0.80
+		end
+
+		local critChance = hero.crit + hero.buffs.crit + run.mods.critBonus + (skill.id == "sb_2" and 25 or 0)
+		local isCrit = (qteGrade == "perfect") or (math.random() * 100 < critChance)
+		if isCrit then
+			mult *= 1.40
+			triggeredHalfTurn = true
+			run.stats.critsLanded += 1
+			if hero.classId == "stormblade" then
+				hero.sp = math.min(hero.maxSp, hero.sp + 10)
+				run.synergy = math.min(100, run.synergy + 8)
+			end
+		end
+
+		local dmg = math.max(8, math.round(hero.atk * mult * (0.94 + math.random() * 0.12)))
+		part.hp = math.max(0, part.hp - dmg)
+		run.stats.totalDamage += dmg
+
+		local synGain = math.round((isWeak and 14 or isCrit and 11 or 6) * run.mods.synergyMult)
+		run.synergy = math.min(100, run.synergy + synGain)
+
+		if (isCrit or isWeak) and run.mods.critHeal > 0 then
+			hero.hp = math.min(hero.maxHp, hero.hp + run.mods.critHeal)
+		end
+		if isWeak and run.mods.weakSp > 0 then
+			hero.sp = math.min(hero.maxSp, hero.sp + run.mods.weakSp)
+		end
+
+		local elIcon = Elements[skill.element].icon
+		addLog(run, string.format(
+			"%s %s → %s («%s»): %d ур.%s%s",
+			elIcon,
+			hero.name,
+			part.name,
+			skill.name,
+			dmg,
+			isWeak and " [УЯЗВ!]" or "",
+			isCrit and " [КРИТ!]" or ""
+		))
+
+		if part.hp <= 0 and not part.broken then
+			part.broken = true
+			run.stats.partsBroken += 1
+			ArenaBuilder.BreakPartVisual(part.id)
+			addLog(run, "💥 ЧАСТЬ СЛОМАНА: " .. part.name .. "!")
+
+			-- Shadow Monarch Arise passive
+			for _, h in ipairs(run.heroes) do
+				if h.classId == "monarch" and h.hp > 0 then
+					for _, ally in ipairs(run.heroes) do
+						if ally.hp > 0 then
+							ally.hp = math.min(ally.maxHp, ally.hp + 18)
+							ally.sp = math.min(ally.maxSp, ally.sp + 10)
+						end
+					end
+					addLog(run, "🌑 Arise: команда лечится +18 HP / +10 SP!")
+					break
+				end
+			end
+
+			if part.id == "arms" and enemy.intent.intentType == "special" then
+				enemy.intent = pickEnemyIntent(enemy)
+				addLog(run, "🛡 Спецатака босса СОРВАНА!")
+			end
+		end
+	end
+
+	if skill.healParty then
+		for _, h in ipairs(run.heroes) do
+			if h.hp > 0 then
+				h.hp = math.min(h.maxHp, h.hp + skill.healParty)
+			end
+		end
+	end
+
+	-- Check victory (Core destroyed)
+	for _, p in ipairs(enemy.parts) do
+		if p.isCore and (p.broken or p.hp <= 0) then
+			handleBattleWin(run)
+			return
+		end
+	end
+
+	ensureValidTarget(run)
+	consumeTurn(run, triggeredHalfTurn)
+	if triggeredHalfTurn then
+		addLog(run, "⚡ PRESS TURN! Потрачено всего 0.5 хода!")
+	end
+
+	broadcastRun(run)
+	task.wait(0.32)
+	finishPlayerAction(run)
+end
+
+enterFloor = function(run: ActiveRun, idx: number)
+	run.floorIdx = idx
+	local enc = Encounters[idx]
+	if not enc then
+		endRun(run, true)
+		return
+	end
+
+	run.zone = enc.zone
+	run.subtitle = enc.subtitle
+	run.shuffleChoices = nil
+	run.eventResult = nil
+
+	for _, h in ipairs(run.heroes) do
+		if h.hp <= 0 then
+			h.hp = math.round(h.maxHp * 0.45)
+		end
+		h.shield = if h.classId == "infinity" then 45 else 0
+		h.gutsUsed = false
+		h.buffs = { atk = 0, def = 0, crit = 0, turns = 0 }
+	end
+
+	if enc.encounterType == "event" then
+		ArenaBuilder.ClearBoss()
+		run.enemy = nil
+		run.screen = "event"
+		run.phase = "player"
+		broadcastRun(run)
+		return
+	end
+
+	local enemyDef = enc.enemy :: Types.EnemyDef
+	local scale = if #run.heroes == 1 then 0.58 elseif #run.heroes == 2 then 0.78 elseif #run.heroes == 3 then 1.0 else 1.24
+
+	local parts: { EnemyPartState } = {}
+	for _, p in ipairs(enemyDef.parts) do
+		local hpScaled = math.round(p.maxHp * scale)
+		table.insert(parts, {
+			id = p.id,
+			name = p.name,
+			role = p.role,
+			maxHp = hpScaled,
+			hp = hpScaled,
+			weak = table.clone(p.weak),
+			resist = table.clone(p.resist),
+			isCore = p.isCore,
+			broken = false,
+		})
+	end
+
+	local enemyState = {
+		name = enemyDef.name,
+		title = enemyDef.title,
+		atk = enemyDef.atk,
+		specialName = enemyDef.specialName,
+		isBoss = enemyDef.isBoss == true,
+		color = enemyDef.color,
+		parts = parts,
+		debuffs = { defDown = 0, turns = 0 },
+		intent = { intentType = "normal" :: "normal", name = "", dmgMult = 1, aoe = false, desc = "" },
+	}
+	enemyState.intent = pickEnemyIntent(enemyState)
+
+	run.enemy = enemyState
+	run.maxTurns = math.clamp(#run.heroes, 2, 4) + run.mods.extraTurn
+	run.turnGems = table.create(run.maxTurns, "full")
+	run.activeHeroIdx = 1
+	run.selectedPartId = parts[1].id
+	run.round = 1
+	run.phase = "player"
+	run.screen = "battle"
+	run.log = {
+		"⚔️ " .. enc.zone .. ": против вас " .. enemyDef.name .. "!",
+		"💡 Бей в уязвимости (0.5 хода) и ломай Ноги/Руки!",
+	}
+
+	ArenaBuilder.PositionParty(getRunPlayers(run))
+	ArenaBuilder.SpawnBoss(enemyDef.name, enemyDef.color, enemyState.isBoss)
+	broadcastRun(run)
+end
+
+-- Public Entry: Start Run from Party
+function CombatEngine.StartRun(party: PartyService.Party)
+	local members = PartyService.GetMemberPlayers(party)
+	if #members == 0 then
+		return
+	end
+	party.inRun = true
+	PartyService.Broadcast()
+
+	local heroes: { HeroUnit } = {}
+	for i, plr in ipairs(members) do
+		local prof = ProfileService.Get(plr)
+		local def = Classes.Get(prof.equippedClass)
+		table.insert(heroes, {
+			uid = "p_" .. tostring(plr.UserId),
+			userId = plr.UserId,
+			name = plr.Name .. " (" .. def.name .. ")",
+			classId = def.id,
+			isAI = false,
+			maxHp = def.maxHp,
+			hp = def.maxHp,
+			maxSp = def.maxSp,
+			sp = def.maxSp,
+			atk = def.atk,
+			def = def.def,
+			crit = def.crit,
+			shield = if def.id == "infinity" then 45 else 0,
+			gutsUsed = false,
+			buffs = { atk = 0, def = 0, crit = 0, turns = 0 },
+		})
+	end
+
+	-- Fill up to 3 heroes with AI squadmates if FillWithAI is enabled
+	if party.fillWithAI then
+		local aiIdx = 1
+		while #heroes < 3 and aiIdx <= #AI_FALLBACK_CLASSES do
+			local cDef = Classes.Get(AI_FALLBACK_CLASSES[aiIdx])
+			table.insert(heroes, {
+				uid = "ai_" .. tostring(aiIdx),
+				userId = nil,
+				name = "[AI] " .. cDef.name,
+				classId = cDef.id,
+				isAI = true,
+				maxHp = cDef.maxHp,
+				hp = cDef.maxHp,
+				maxSp = cDef.maxSp,
+				sp = cDef.maxSp,
+				atk = cDef.atk,
+				def = cDef.def,
+				crit = cDef.crit,
+				shield = if cDef.id == "infinity" then 45 else 0,
+				gutsUsed = false,
+				buffs = { atk = 0, def = 0, crit = 0, turns = 0 },
+			})
+			aiIdx += 1
+		end
+	end
+
+	local run: ActiveRun = {
+		partyId = party.id,
+		memberIds = table.clone(party.memberIds),
+		screen = "battle",
+		floorIdx = 1,
+		heroes = heroes,
+		synergy = 25,
+		mods = {
+			extraTurn = 0,
+			limbMult = 0,
+			critHeal = 0,
+			weakSp = 0,
+			dmgMult = 0,
+			critBonus = 0,
+			synergyMult = 1.0,
+		},
+		relics = {},
+		stats = {
+			totalDamage = 0,
+			weaknessesHit = 0,
+			critsLanded = 0,
+			partsBroken = 0,
+			parriesPerfect = 0,
+		},
+		zone = "",
+		subtitle = "",
+		round = 1,
+		phase = "player",
+		maxTurns = 3,
+		turnGems = {},
+		activeHeroIdx = 1,
+		selectedPartId = "legs",
+		enemy = nil,
+		log = {},
+		shuffleChoices = nil,
+		eventResult = nil,
+		pendingQte = nil,
+	}
+
+	runsByParty[party.id] = run
+	for _, uid in ipairs(run.memberIds) do
+		playerRunMap[uid] = party.id
+	end
+
+	enterFloor(run, 1)
+end
+
+function CombatEngine.HandleCombatAction(player: Player, payload: any)
+	local pid = playerRunMap[player.UserId]
+	if not pid then
+		return
+	end
+	local run = runsByParty[pid]
+	if not run or run.screen ~= "battle" or run.phase ~= "player" then
+		return
+	end
+
+	if payload.action == "select_part" and type(payload.partId) == "string" and run.enemy then
+		for _, p in ipairs(run.enemy.parts) do
+			if p.id == payload.partId and not p.broken then
+				run.selectedPartId = p.id
+				broadcastRun(run)
+				return
+			end
+		end
+		return
+	end
+
+	if payload.action == "chain_burst" and run.synergy >= 100 and run.enemy then
+		run.phase = "busy"
+		run.synergy = 0
+		local totalAtk = 0
+		for _, h in ipairs(run.heroes) do
+			if h.hp > 0 then
+				totalAtk += h.atk
+			end
+		end
+		local burstDmg = math.round(totalAtk * 1.55 * (1 + run.mods.dmgMult))
+
+		local cutInRemote = Net.Get("CutInEvent")
+		for _, plr in ipairs(getRunPlayers(run)) do
+			cutInRemote:FireClient(plr, {
+				sub = "CO-OP SYNERGY 100%",
+				title = "ALL-OUT CHAIN BURST!",
+				quote = "Отряд наносит сокрушительный совместный удар!",
+				color = Color3.fromRGB(250, 204, 21),
+			})
+		end
+		task.wait(1.1)
+
+		for _, p in ipairs(run.enemy.parts) do
+			if not p.broken then
+				p.hp = math.max(0, p.hp - burstDmg)
+				run.stats.totalDamage += burstDmg
+				if p.hp <= 0 then
+					p.broken = true
+					run.stats.partsBroken += 1
+					ArenaBuilder.BreakPartVisual(p.id)
+				end
+			end
+		end
+		addLog(run, string.format("🔥 ALL-OUT CHAIN BURST! Все части врага получили %d урона!", burstDmg))
+
+		for _, p in ipairs(run.enemy.parts) do
+			if p.isCore and (p.broken or p.hp <= 0) then
+				handleBattleWin(run)
+				return
+			end
+		end
+		ensureValidTarget(run)
+		run.phase = "player"
+		broadcastRun(run)
+		return
+	end
+
+	-- Only active hero's owner may act (or any party member if hero belongs to disconnected user)
+	local activeHero = run.heroes[run.activeHeroIdx]
+	if not activeHero or (activeHero.userId and activeHero.userId ~= player.UserId) then
+		Net.Get("ToastMessage"):FireClient(player, "Сейчас ход союзника: " .. (activeHero and activeHero.name or ""), "warning")
+		return
+	end
+
+	if payload.action == "pass" then
+		activeHero.sp = math.min(activeHero.maxSp, activeHero.sp + 12)
+		addLog(run, "⏭ " .. activeHero.name .. " передаёт ход (0.5 хода) и получает +12 SP.")
+		run.phase = "busy"
+		consumeTurn(run, true)
+		broadcastRun(run)
+		task.wait(0.2)
+		finishPlayerAction(run)
+		return
+	end
+
+	if payload.action == "skill" and type(payload.skillId) == "string" then
+		local def = Classes.Get(activeHero.classId)
+		for _, sk in ipairs(def.skills) do
+			if sk.id == payload.skillId and activeHero.sp >= sk.spCost then
+				executeSkill(run, activeHero, sk, player)
+				return
+			end
+		end
+	end
+end
+
+function CombatEngine.HandleShufflePick(player: Player, cardId: string)
+	local pid = playerRunMap[player.UserId]
+	if not pid then
+		return
+	end
+	local run = runsByParty[pid]
+	if not run or run.screen ~= "shuffle" then
+		return
+	end
+	local card = ShuffleCards.ById[cardId]
+	if not card then
+		return
+	end
+
+	local eff = card.effect
+	run.mods.extraTurn += eff.extraTurn or 0
+	run.mods.limbMult += eff.limbMult or 0
+	run.mods.critHeal += eff.critHeal or 0
+	run.mods.weakSp += eff.weakSp or 0
+	run.mods.dmgMult += eff.dmgMult or 0
+	run.mods.critBonus += eff.critBonus or 0
+	run.mods.synergyMult += eff.synergyMult or 0
+	if eff.fullHeal then
+		for _, h in ipairs(run.heroes) do
+			h.hp = h.maxHp
+			h.sp = h.maxSp
+		end
+	end
+
+	table.insert(run.relics, { id = card.id, title = card.title })
+	enterFloor(run, run.floorIdx + 1)
+end
+
+function CombatEngine.HandleEventPick(player: Player, choice: string)
+	local pid = playerRunMap[player.UserId]
+	if not pid then
+		return
+	end
+	local run = runsByParty[pid]
+	if not run or run.screen ~= "event" then
+		return
+	end
+
+	if choice == "next" and run.eventResult then
+		enterFloor(run, run.floorIdx + 1)
+		return
+	end
+	if run.eventResult then
+		return
+	end
+
+	if choice == "rest" then
+		for _, h in ipairs(run.heroes) do
+			h.hp = h.maxHp
+			h.sp = h.maxSp
+		end
+		run.eventResult = {
+			title = "🔥 Отдых у Костра",
+			text = "Вся команда полностью восстановила HP и SP перед финальным боссом!",
+		}
+	elseif choice == "coin" then
+		if math.random() < 0.55 then
+			run.mods.dmgMult += 0.35
+			run.synergy = 100
+			run.eventResult = {
+				title = "🪙 ОРЁЛ! Благословение Судьбы",
+				text = "+35% к урону и 100% Chain Burst прямо на старте Босса!",
+			}
+		else
+			for _, h in ipairs(run.heroes) do
+				h.hp = math.max(20, math.round(h.hp * 0.78))
+			end
+			run.mods.critBonus += 18
+			run.eventResult = {
+				title = "🪙 РЕШКА! Кровавая Сделка",
+				text = "Потеряно 22% HP, но получено +18% к шансу Крита!",
+			}
+		end
+	end
+	broadcastRun(run)
+end
+
+function CombatEngine.ReturnToLobby(player: Player)
+	local pid = playerRunMap[player.UserId]
+	if not pid then
+		Net.Get("CombatState"):FireClient(player, nil)
+		return
+	end
+	local run = runsByParty[pid]
+	playerRunMap[player.UserId] = nil
+	Net.Get("CombatState"):FireClient(player, nil)
+
+	if run then
+		local stillInRun = false
+		for _, uid in ipairs(run.memberIds) do
+			if playerRunMap[uid] == pid then
+				stillInRun = true
+				break
+			end
+		end
+		if not stillInRun then
+			runsByParty[pid] = nil
+			ArenaBuilder.ClearBoss()
+			local party = PartyService.GetPlayerParty(player)
+			if party then
+				party.inRun = false
+				PartyService.Broadcast()
+			end
+		end
+	end
+end
+
+function CombatEngine.OnPlayerRemoving(player: Player)
+	CombatEngine.ReturnToLobby(player)
+end
+
+return CombatEngine
+]]></ProtectedString>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="RBX000014">
+        <Properties>
+          <string name="Name">PartyService</string>
+          <ProtectedString name="Source"><![CDATA[--!strict
+-- Co-op Party Manager (1-4 players) with optional AI squadmates for solo testing
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Net = require(Shared:WaitForChild("Net"))
+local ProfileService = require(script.Parent.ProfileService)
+
+export type Party = {
+	id: string,
+	leaderId: number,
+	memberIds: { number },
+	fillWithAI: boolean,
+	inRun: boolean,
+}
+
+local PartyService = {}
+local parties: { [string]: Party } = {}
+local playerPartyMap: { [number]: string } = {}
+local nextPartySeq = 1
+
+local function serializeParties(): { any }
+	local out = {}
+	for _, p in pairs(parties) do
+		local members = {}
+		for _, uid in ipairs(p.memberIds) do
+			local plr = Players:GetPlayerByUserId(uid)
+			if plr then
+				local prof = ProfileService.Get(plr)
+				table.insert(members, {
+					userId = uid,
+					name = plr.Name,
+					classId = prof.equippedClass,
+					isLeader = (uid == p.leaderId),
+				})
+			end
+		end
+		table.insert(out, {
+			id = p.id,
+			leaderId = p.leaderId,
+			members = members,
+			fillWithAI = p.fillWithAI,
+			inRun = p.inRun,
+		})
+	end
+	return out
+end
+
+function PartyService.Broadcast()
+	local payload = serializeParties()
+	Net.Get("PartyUpdated"):FireAllClients(payload)
+end
+
+function PartyService.GetPlayerParty(player: Player): Party?
+	local pid = playerPartyMap[player.UserId]
+	return if pid then parties[pid] else nil
+end
+
+function PartyService.Leave(player: Player)
+	local pid = playerPartyMap[player.UserId]
+	if not pid then
+		return
+	end
+	playerPartyMap[player.UserId] = nil
+	local party = parties[pid]
+	if not party then
+		return
+	end
+
+	for i, uid in ipairs(party.memberIds) do
+		if uid == player.UserId then
+			table.remove(party.memberIds, i)
+			break
+		end
+	end
+
+	if #party.memberIds == 0 then
+		parties[pid] = nil
+	elseif party.leaderId == player.UserId then
+		party.leaderId = party.memberIds[1]
+	end
+	PartyService.Broadcast()
+end
+
+function PartyService.Create(player: Player, fillWithAI: boolean?): Party
+	PartyService.Leave(player)
+	local pid = "party_" .. tostring(nextPartySeq)
+	nextPartySeq += 1
+
+	local party: Party = {
+		id = pid,
+		leaderId = player.UserId,
+		memberIds = { player.UserId },
+		fillWithAI = if fillWithAI ~= nil then fillWithAI else true,
+		inRun = false,
+	}
+	parties[pid] = party
+	playerPartyMap[player.UserId] = pid
+	PartyService.Broadcast()
+	return party
+end
+
+function PartyService.Join(player: Player, partyId: string)
+	local party = parties[partyId]
+	if not party then
+		Net.Get("ToastMessage"):FireClient(player, "Пати не найдена.", "error")
+		return
+	end
+	if party.inRun then
+		Net.Get("ToastMessage"):FireClient(player, "Эта пати уже в Башне!", "warning")
+		return
+	end
+	if #party.memberIds >= 4 then
+		Net.Get("ToastMessage"):FireClient(player, "Пати заполнена (макс. 4 игрока).", "warning")
+		return
+	end
+	PartyService.Leave(player)
+	table.insert(party.memberIds, player.UserId)
+	playerPartyMap[player.UserId] = partyId
+	PartyService.Broadcast()
+end
+
+function PartyService.ToggleAI(player: Player)
+	local party = PartyService.GetPlayerParty(player)
+	if not party or party.leaderId ~= player.UserId then
+		return
+	end
+	party.fillWithAI = not party.fillWithAI
+	PartyService.Broadcast()
+end
+
+function PartyService.GetMemberPlayers(party: Party): { Player }
+	local result: { Player } = {}
+	for _, uid in ipairs(party.memberIds) do
+		local plr = Players:GetPlayerByUserId(uid)
+		if plr then
+			table.insert(result, plr)
+		end
+	end
+	return result
+end
+
+return PartyService
+]]></ProtectedString>
+        </Properties>
+      </Item>
+      <Item class="ModuleScript" referent="RBX000015">
+        <Properties>
+          <string name="Name">ProfileService</string>
+          <ProtectedString name="Source"><![CDATA[--!strict
+-- Player profile persistence (DataStore with automatic Studio fallback), Pity Rerolls & Promo Codes
+local DataStoreService = game:GetService("DataStoreService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Classes = require(Shared:WaitForChild("Classes"))
+local Net = require(Shared:WaitForChild("Net"))
+
+export type PlayerProfile = {
+	rerolls: number,
+	shards: number,
+	pity: number,
+	equippedClass: string,
+	unlockedClasses: { [string]: boolean },
+	redeemedCodes: { [string]: boolean },
+	runsCleared: number,
+}
+
+local PROMO_CODES: { [string]: number } = {
+	RELEASE = 15,
+	GRIM = 10,
+	ANIME2026 = 15,
+}
+
+local ProfileService = {}
+local profiles: { [number]: PlayerProfile } = {}
+local store: DataStore? = nil
+
+do
+	local ok, ds = pcall(function()
+		return DataStoreService:GetDataStore("EclipseTower_Profiles_v1")
+	end)
+	if ok then
+		store = ds
+	else
+		warn("[ProfileService] DataStore unavailable (Studio API access off) — running in-memory test mode.")
+	end
+end
+
+local function createDefaultProfile(): PlayerProfile
+	return {
+		rerolls = 30,
+		shards = 0,
+		pity = 0,
+		equippedClass = "stormblade",
+		unlockedClasses = {
+			healer = true,
+			swordsman = true,
+			ogre = true,
+			stormblade = true,
+		},
+		redeemedCodes = {},
+		runsCleared = 0,
+	}
+end
+
+function ProfileService.Load(player: Player): PlayerProfile
+	local data: PlayerProfile? = nil
+	if store then
+		local ok, loaded = pcall(function()
+			return (store :: DataStore):GetAsync("u_" .. tostring(player.UserId))
+		end)
+		if ok and type(loaded) == "table" then
+			data = loaded :: PlayerProfile
+		end
+	end
+
+	local profile = data or createDefaultProfile()
+	-- Ensure defaults exist if schema evolves
+	profile.unlockedClasses = profile.unlockedClasses or { healer = true, ogre = true }
+	profile.redeemedCodes = profile.redeemedCodes or {}
+	profile.rerolls = profile.rerolls or 30
+	profile.shards = profile.shards or 0
+	profile.pity = profile.pity or 0
+	profile.runsCleared = profile.runsCleared or 0
+	if not profile.equippedClass or not Classes.ById[profile.equippedClass] then
+		profile.equippedClass = "ogre"
+	end
+
+	profiles[player.UserId] = profile
+	ProfileService.Sync(player)
+	return profile
+end
+
+function ProfileService.Save(player: Player)
+	local profile = profiles[player.UserId]
+	if not profile or not store then
+		return
+	end
+	pcall(function()
+		(store :: DataStore):SetAsync("u_" .. tostring(player.UserId), profile)
+	end)
+end
+
+function ProfileService.Unload(player: Player)
+	ProfileService.Save(player)
+	profiles[player.UserId] = nil
+end
+
+function ProfileService.Get(player: Player): PlayerProfile
+	return profiles[player.UserId] or ProfileService.Load(player)
+end
+
+function ProfileService.Sync(player: Player)
+	local profile = profiles[player.UserId]
+	if not profile then
+		return
+	end
+	Net.Get("ProfileUpdated"):FireClient(player, profile)
+end
+
+function ProfileService.RollClass(player: Player)
+	local profile = ProfileService.Get(player)
+	if profile.rerolls <= 0 then
+		Net.Get("ToastMessage"):FireClient(player, "Недостаточно рероллов! Используй код RELEASE.", "error")
+		return
+	end
+
+	profile.rerolls -= 1
+	profile.pity += 1
+
+	local rolled, resetPity = Classes.RollWithPity(profile.pity)
+	if resetPity then
+		profile.pity = 0
+	end
+
+	local isNew = not profile.unlockedClasses[rolled.id]
+	profile.unlockedClasses[rolled.id] = true
+	profile.equippedClass = rolled.id
+
+	ProfileService.Sync(player)
+	local msg = string.format(
+		"🎲 Выпал класс: %s (%s)%s",
+		rolled.name,
+		rolled.rarity,
+		isNew and " [НОВЫЙ!]" or ""
+	)
+	Net.Get("ToastMessage"):FireClient(player, msg, (rolled.rarity == "Mythic" or rolled.rarity == "Legendary") and "warning" or "success")
+end
+
+function ProfileService.EquipClass(player: Player, classId: string)
+	local profile = ProfileService.Get(player)
+	if not Classes.ById[classId] then
+		return
+	end
+	if not profile.unlockedClasses[classId] then
+		Net.Get("ToastMessage"):FireClient(player, "Класс ещё не открыт — выбей его в рероллах!", "error")
+		return
+	end
+	profile.equippedClass = classId
+	ProfileService.Sync(player)
+end
+
+function ProfileService.RedeemCode(player: Player, rawCode: string)
+	local profile = ProfileService.Get(player)
+	local code = string.upper(string.gsub(rawCode, "%s+", ""))
+	if code == "" then
+		return
+	end
+	if profile.redeemedCodes[code] then
+		Net.Get("ToastMessage"):FireClient(player, "Код " .. code .. " уже использован!", "warning")
+		return
+	end
+	local reward = PROMO_CODES[code]
+	if not reward then
+		Net.Get("ToastMessage"):FireClient(player, "Неизвестный код. Попробуй: RELEASE", "error")
+		return
+	end
+	profile.redeemedCodes[code] = true
+	profile.rerolls += reward
+	ProfileService.Sync(player)
+	Net.Get("ToastMessage"):FireClient(player, string.format("✅ Код %s: +%d рероллов!", code, reward), "success")
+end
+
+function ProfileService.GrantRunReward(player: Player, won: boolean, partySize: number)
+	local profile = ProfileService.Get(player)
+	local coopMult = 1 + math.max(0, partySize - 1) * 0.20 -- +20% per friend (Intentional Co-Play!)
+	local bonusRolls = won and 10 or 3
+	local bonusShards = math.round((won and 120 or 35) * coopMult)
+
+	profile.rerolls += bonusRolls
+	profile.shards += bonusShards
+	if won then
+		profile.runsCleared += 1
+	end
+	ProfileService.Sync(player)
+end
+
+return ProfileService
+]]></ProtectedString>
+        </Properties>
+      </Item>
+      <Item class="Script" referent="RBX000016">
+        <Properties>
+          <string name="Name">main</string>
+          <ProtectedString name="Source"><![CDATA[--!strict
+-- ECLIPSE TOWER Server Entry Point
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Net = require(Shared:WaitForChild("Net"))
+
+-- 1. Create RemoteEvents first
+Net.Init()
+
+local ProfileService = require(script.Parent.ProfileService)
+local PartyService = require(script.Parent.PartyService)
+local ArenaBuilder = require(script.Parent.ArenaBuilder)
+local CombatEngine = require(script.Parent.CombatEngine)
+
+-- 2. Build 3D test arena in Workspace
+ArenaBuilder.Init()
+
+-- 3. Player lifecycle
+Players.PlayerAdded:Connect(function(player: Player)
+	ProfileService.Load(player)
+	PartyService.Broadcast()
+end)
+
+Players.PlayerRemoving:Connect(function(player: Player)
+	CombatEngine.OnPlayerRemoving(player)
+	PartyService.Leave(player)
+	ProfileService.Unload(player)
+end)
+
+game:BindToClose(function()
+	for _, plr in ipairs(Players:GetPlayers()) do
+		ProfileService.Save(plr)
+	end
+end)
+
+-- 4. Route Client RemoteEvents
+Net.Get("RequestProfile").OnServerEvent:Connect(function(player: Player)
+	ProfileService.Sync(player)
+	PartyService.Broadcast()
+end)
+
+Net.Get("RollClass").OnServerEvent:Connect(function(player: Player)
+	ProfileService.RollClass(player)
+end)
+
+Net.Get("EquipClass").OnServerEvent:Connect(function(player: Player, classId: any)
+	if type(classId) == "string" then
+		ProfileService.EquipClass(player, classId)
+	end
+end)
+
+Net.Get("RedeemCode").OnServerEvent:Connect(function(player: Player, code: any)
+	if type(code) == "string" then
+		ProfileService.RedeemCode(player, code)
+	end
+end)
+
+Net.Get("PartyAction").OnServerEvent:Connect(function(player: Player, payload: any)
+	if type(payload) ~= "table" then
+		return
+	end
+	if payload.action == "create" then
+		PartyService.Create(player, payload.fillWithAI)
+	elseif payload.action == "join" and type(payload.partyId) == "string" then
+		PartyService.Join(player, payload.partyId)
+	elseif payload.action == "leave" then
+		PartyService.Leave(player)
+	elseif payload.action == "toggle_ai" then
+		PartyService.ToggleAI(player)
+	elseif payload.action == "start" then
+		local party = PartyService.GetPlayerParty(player)
+		if not party then
+			party = PartyService.Create(player, true)
+		end
+		if party and party.leaderId == player.UserId and not party.inRun then
+			CombatEngine.StartRun(party)
+		end
+	end
+end)
+
+Net.Get("CombatAction").OnServerEvent:Connect(function(player: Player, payload: any)
+	if type(payload) == "table" then
+		CombatEngine.HandleCombatAction(player, payload)
+	end
+end)
+
+Net.Get("QteResponse").OnServerEvent:Connect(function(player: Player, token: any, pos: any)
+	if type(token) == "string" and type(pos) == "number" then
+		CombatEngine.HandleQteResponse(player, token, pos)
+	end
+end)
+
+Net.Get("ShufflePick").OnServerEvent:Connect(function(player: Player, cardId: any)
+	if type(cardId) == "string" then
+		CombatEngine.HandleShufflePick(player, cardId)
+	end
+end)
+
+Net.Get("EventPick").OnServerEvent:Connect(function(player: Player, choice: any)
+	if type(choice) == "string" then
+		CombatEngine.HandleEventPick(player, choice)
+	end
+end)
+
+Net.Get("ReturnLobby").OnServerEvent:Connect(function(player: Player)
+	CombatEngine.ReturnToLobby(player)
+end)
+
+print("[ECLIPSE TOWER] Server initialized successfully!")
+]]></ProtectedString>
+        </Properties>
+      </Item>
+    </Item>
+  </Item>
+  <Item class="StarterPlayer" referent="RBX000018">
+    <Properties>
+      <string name="Name">StarterPlayer</string>
+    </Properties>
+    <Item class="StarterPlayerScripts" referent="RBX000019">
+      <Properties>
+        <string name="Name">StarterPlayerScripts</string>
+      </Properties>
+      <Item class="Folder" referent="RBX000023">
+        <Properties>
+          <string name="Name">Client</string>
+        </Properties>
+        <Item class="ModuleScript" referent="RBX000020">
+          <Properties>
+            <string name="Name">SoundController</string>
+            <ProtectedString name="Source"><![CDATA[--!strict
+-- Client audio controller with safe asset hooks (replace SoundIds with your own uploaded Roblox audio)
+local SoundService = game:GetService("SoundService")
+
+local SoundController = {}
+SoundController.Enabled = true
+
+-- Optional Roblox audio IDs (leave empty string to stay silent until you upload custom SFX)
+local SOUND_IDS: { [string]: string } = {
+	click = "rbxassetid://6895079853",
+	roll = "rbxassetid://4612375233",
+	ult = "rbxassetid://9114221895",
+	qte = "rbxassetid://6895079853",
+}
+
+function SoundController.Play(name: string, volume: number?)
+	if not SoundController.Enabled then
+		return
+	end
+	local id = SOUND_IDS[name]
+	if not id or id == "" then
+		return
+	end
+	local s = Instance.new("Sound")
+	s.SoundId = id
+	s.Volume = volume or 0.45
+	s.Parent = SoundService
+	s:Play()
+	s.Ended:Connect(function()
+		s:Destroy()
+	end)
+end
+
+return SoundController
+]]></ProtectedString>
+          </Properties>
+        </Item>
+        <Item class="ModuleScript" referent="RBX000021">
+          <Properties>
+            <string name="Name">UIController</string>
+            <ProtectedString name="Source"><![CDATA[--!strict
+-- Procedural Mobile+PC ScreenGui for ECLIPSE TOWER
+-- Handles Lobby/Gacha/Party, Battle HUD (Press Turn, Limb Targets, Skills, Log),
+-- Live QTE Timing Bar, Anime Cut-In Banner, Shuffle Time, Coin Event, and End Screen.
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
+local TweenService = game:GetService("TweenService")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Classes = require(Shared:WaitForChild("Classes"))
+local Elements = require(Shared:WaitForChild("Elements"))
+local Net = require(Shared:WaitForChild("Net"))
+local SoundController = require(script.Parent.SoundController)
+
+local localPlayer = Players.LocalPlayer
+
+local UIController = {}
+
+-- Cached state
+local currentProfile: any = nil
+local currentParties: { any } = {}
+local currentBattle: any = nil
+
+-- Root GUI references
+local gui: ScreenGui
+local lobbyRoot: Frame
+local battleRoot: Frame
+local modalRoot: Frame
+local qteFrame: Frame
+local cutInFrame: Frame
+local toastLabel: TextLabel
+
+-- Active QTE state
+local activeQte: {
+	token: string,
+	pos: number,
+	speed: number,
+	conn: RBXScriptConnection?,
+	cursor: Frame,
+}? = nil
+
+-- Theme palette
+local C_BG = Color3.fromRGB(16, 18, 28)
+local C_CARD = Color3.fromRGB(26, 29, 44)
+local C_SUB = Color3.fromRGB(34, 38, 56)
+local C_BORDER = Color3.fromRGB(62, 68, 96)
+local C_PRIMARY = Color3.fromRGB(99, 102, 241)
+local C_GOLD = Color3.fromRGB(250, 204, 21)
+local C_RED = Color3.fromRGB(239, 68, 68)
+local C_GREEN = Color3.fromRGB(16, 185, 129)
+local C_BLUE = Color3.fromRGB(56, 189, 248)
+local C_TEXT = Color3.fromRGB(245, 247, 255)
+local C_MUTED = Color3.fromRGB(160, 168, 198)
+
+local RARITY_COLORS: { [string]: Color3 } = {
+	Rare = C_BLUE,
+	Epic = C_PRIMARY,
+	Legendary = C_GOLD,
+	Mythic = C_RED,
+}
+
+-- UI Helper builders
+local function round(parent: Instance, radius: number?)
+	local c = Instance.new("UICorner")
+	c.CornerRadius = UDim.new(0, radius or 10)
+	c.Parent = parent
+end
+
+local function stroke(parent: Instance, color: Color3?, thickness: number?)
+	local s = Instance.new("UIStroke")
+	s.Color = color or C_BORDER
+	s.Thickness = thickness or 1.5
+	s.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	s.Parent = parent
+end
+
+local function pad(parent: Instance, px: number, py: number?)
+	local p = Instance.new("UIPadding")
+	local y = py or px
+	p.PaddingLeft = UDim.new(0, px)
+	p.PaddingRight = UDim.new(0, px)
+	p.PaddingTop = UDim.new(0, y)
+	p.PaddingBottom = UDim.new(0, y)
+	p.Parent = parent
+end
+
+local function makeFrame(parent: Instance, size: UDim2, pos: UDim2?, bg: Color3?, trans: number?): Frame
+	local f = Instance.new("Frame")
+	f.Size = size
+	f.Position = pos or UDim2.new(0, 0, 0, 0)
+	f.BackgroundColor3 = bg or C_CARD
+	f.BackgroundTransparency = trans or 0
+	f.BorderSizePixel = 0
+	f.Parent = parent
+	return f
+end
+
+local function makeLabel(parent: Instance, text: string, size: UDim2, textSize: number?, color: Color3?, bold: boolean?, alignX: Enum.TextXAlignment?): TextLabel
+	local l = Instance.new("TextLabel")
+	l.Size = size
+	l.BackgroundTransparency = 1
+	l.Text = text
+	l.TextSize = textSize or 14
+	l.TextColor3 = color or C_TEXT
+	l.Font = if bold then Enum.Font.GothamBold else Enum.Font.Gotham
+	l.TextXAlignment = alignX or Enum.TextXAlignment.Left
+	l.TextWrapped = true
+	l.Parent = parent
+	return l
+end
+
+local function makeButton(parent: Instance, text: string, size: UDim2, bg: Color3?, onClick: () -> ()): TextButton
+	local b = Instance.new("TextButton")
+	b.Size = size
+	b.BackgroundColor3 = bg or C_PRIMARY
+	b.Text = text
+	b.TextSize = 14
+	b.TextColor3 = C_TEXT
+	b.Font = Enum.Font.GothamBold
+	b.AutoButtonColor = true
+	b.TextWrapped = true
+	b.BorderSizePixel = 0
+	round(b, 8)
+	b.MouseButton1Click:Connect(function()
+		SoundController.Play("click", 0.35)
+		onClick()
+	end)
+	b.Parent = parent
+	return b
+end
+
+local function clearChildren(container: Instance)
+	for _, ch in ipairs(container:GetChildren()) do
+		if not ch:IsA("UIListLayout") and not ch:IsA("UIGridLayout") and not ch:IsA("UIPadding") and not ch:IsA("UICorner") and not ch:IsA("UIStroke") then
+			ch:Destroy()
+		end
+	end
+end
+
+-- =========================================================================
+-- LOBBY RENDERING (Class Rerolls + Codes + Co-Op Party)
+-- =========================================================================
+local function renderLobby()
+	clearChildren(lobbyRoot)
+	if not currentProfile then
+		makeLabel(lobbyRoot, "Загрузка профиля ECLIPSE TOWER...", UDim2.fromScale(1, 1), 18, C_TEXT, true, Enum.TextXAlignment.Center)
+		return
+	end
+
+	-- Header bar
+	local header = makeFrame(lobbyRoot, UDim2.new(1, 0, 0, 52), UDim2.new(0, 0, 0, 0), C_CARD)
+	round(header, 12)
+	stroke(header)
+	pad(header, 14, 8)
+
+	makeLabel(header, "⚔️ ECLIPSE TOWER  •  Anime Roguelike JRPG (Test Build)", UDim2.new(0.65, 0, 1, 0), 16, C_TEXT, true)
+	local statsText = string.format(
+		"🎲 Рероллы: %d   •   💎 Осколки: %d   •   Pity: %d/75",
+		currentProfile.rerolls or 0,
+		currentProfile.shards or 0,
+		currentProfile.pity or 0
+	)
+	makeLabel(header, statsText, UDim2.new(0.35, 0, 1, 0), 13, C_GOLD, true, Enum.TextXAlignment.Right).Position = UDim2.new(0.65, 0, 0, 0)
+
+	-- Split body: Left (Classes & Rerolls 60%) | Right (Party & Launch 38%)
+	local left = makeFrame(lobbyRoot, UDim2.new(0.60, -6, 1, -64), UDim2.new(0, 0, 0, 62), C_CARD)
+	round(left, 12)
+	stroke(left)
+	pad(left, 12, 10)
+
+	local right = makeFrame(lobbyRoot, UDim2.new(0.40, -6, 1, -64), UDim2.new(0.60, 6, 0, 62), C_CARD)
+	round(right, 12)
+	stroke(right)
+	pad(right, 12, 10)
+
+	-- LEFT: Title + Roll Button
+	local topLeft = makeFrame(left, UDim2.new(1, 0, 0, 38), UDim2.new(0, 0, 0, 0), C_CARD, 1)
+	makeLabel(topLeft, "1. Аниме-Классы и Рероллы", UDim2.new(0.6, 0, 1, 0), 15, C_TEXT, true)
+	local rollBtn = makeButton(topLeft, "🎲 Крутить Класс", UDim2.new(0.38, 0, 1, 0), C_PRIMARY, function()
+		SoundController.Play("roll", 0.5)
+		Net.Get("RollClass"):FireServer()
+	end)
+	rollBtn.Position = UDim2.new(0.62, 0, 0, 0)
+
+	-- Class Grid
+	local gridFrame = makeFrame(left, UDim2.new(1, 0, 0.56, 0), UDim2.new(0, 0, 0, 44), C_CARD, 1)
+	local grid = Instance.new("UIGridLayout")
+	grid.CellSize = UDim2.new(0.49, -4, 0.32, -4)
+	grid.CellPadding = UDim2.fromOffset(8, 6)
+	grid.Parent = gridFrame
+
+	for _, c in ipairs(Classes.List) do
+		local unlocked = currentProfile.unlockedClasses and currentProfile.unlockedClasses[c.id] == true
+		local equipped = currentProfile.equippedClass == c.id
+		local card = makeButton(
+			gridFrame,
+			string.format(
+				"%s [%s]\n%s",
+				c.name,
+				c.rarity,
+				unlocked and c.role or "🔒 Выбей в рероллах"
+			),
+			UDim2.fromScale(1, 1),
+			equipped and Color3.fromRGB(45, 52, 92) or C_SUB,
+			function()
+				if unlocked then
+					Net.Get("EquipClass"):FireServer(c.id)
+				end
+			end
+		)
+		card.TextSize = 12
+		card.TextColor3 = unlocked and C_TEXT or C_MUTED
+		stroke(card, equipped and C_GOLD or (unlocked and RARITY_COLORS[c.rarity] or C_BORDER), equipped and 2 or 1)
+	end
+
+	-- Selected Class Summary
+	local eqDef = Classes.Get(currentProfile.equippedClass or "ogre")
+	local infoBox = makeFrame(left, UDim2.new(1, 0, 0.24, -8), UDim2.new(0, 0, 0.65, 4), C_SUB)
+	round(infoBox, 8)
+	pad(infoBox, 10, 6)
+	makeLabel(
+		infoBox,
+		string.format(
+			"%s (%s) • HP %d | SP %d | ATK %d | CRIT %d%%\nПассивка (%s): %s",
+			eqDef.name,
+			eqDef.rarity,
+			eqDef.maxHp,
+			eqDef.maxSp,
+			eqDef.atk,
+			eqDef.crit,
+			eqDef.passiveName,
+			eqDef.passiveDesc
+		),
+		UDim2.fromScale(1, 1),
+		12,
+		C_TEXT,
+		false
+	)
+
+	-- Promo Code row
+	local codeRow = makeFrame(left, UDim2.new(1, 0, 0, 34), UDim2.new(0, 0, 1, -34), C_CARD, 1)
+	local codeInput = Instance.new("TextBox")
+	codeInput.Size = UDim2.new(0.64, -6, 1, 0)
+	codeInput.BackgroundColor3 = C_BG
+	codeInput.Text = ""
+	codeInput.PlaceholderText = "Промокод (введи RELEASE)"
+	codeInput.PlaceholderColor3 = C_MUTED
+	codeInput.TextColor3 = C_TEXT
+	codeInput.TextSize = 13
+	codeInput.Font = Enum.Font.Gotham
+	codeInput.ClearTextOnFocus = false
+	round(codeInput, 8)
+	stroke(codeInput)
+	codeInput.Parent = codeRow
+
+	local codeBtn = makeButton(codeRow, "Активировать", UDim2.new(0.36, 0, 1, 0), C_GREEN, function()
+		Net.Get("RedeemCode"):FireServer(codeInput.Text)
+		codeInput.Text = ""
+	end)
+	codeBtn.Position = UDim2.new(0.64, 0, 0, 0)
+	codeBtn.TextSize = 13
+
+	-- RIGHT: Co-Op Party Lobby
+	makeLabel(right, "2. Кооп-Отряд (1–4 игрока)", UDim2.new(1, 0, 0, 26), 15, C_TEXT, true)
+
+	local myParty: any = nil
+	for _, p in ipairs(currentParties) do
+		for _, m in ipairs(p.members) do
+			if m.userId == localPlayer.UserId then
+				myParty = p
+				break
+			end
+		end
+	end
+
+	local partyList = makeFrame(right, UDim2.new(1, 0, 1, -138), UDim2.new(0, 0, 0, 32), C_SUB)
+	round(partyList, 8)
+	pad(partyList, 8, 8)
+	local plistLayout = Instance.new("UIListLayout")
+	plistLayout.Padding = UDim.new(0, 6)
+	plistLayout.Parent = partyList
+
+	if myParty then
+		makeLabel(partyList, "Твоя Пати (" .. tostring(#myParty.members) .. "/4):", UDim2.new(1, 0, 0, 20), 13, C_GOLD, true)
+		for _, m in ipairs(myParty.members) do
+			local mDef = Classes.Get(m.classId)
+			makeLabel(
+				partyList,
+				string.format("• %s — %s%s", m.name, mDef.name, m.isLeader and " ★" or ""),
+				UDim2.new(1, 0, 0, 20),
+				13,
+				C_TEXT,
+				false
+			)
+		end
+		makeLabel(
+			partyList,
+			myParty.fillWithAI and "🤖 Авто-напарники ИИ: ВКЛ (добьёт отряд до 3)" or "🤖 Авто-напарники ИИ: ВЫКЛ (чистый Соло/Кооп)",
+			UDim2.new(1, 0, 0, 24),
+			12,
+			C_MUTED,
+			false
+		)
+
+		if myParty.leaderId == localPlayer.UserId then
+			makeButton(partyList, "🔄 Переключить ИИ-напарников", UDim2.new(1, 0, 0, 30), C_CARD, function()
+				Net.Get("PartyAction"):FireServer({ action = "toggle_ai" })
+			end).TextSize = 12
+		end
+		makeButton(partyList, "Выйти из пати", UDim2.new(1, 0, 0, 28), C_RED, function()
+			Net.Get("PartyAction"):FireServer({ action = "leave" })
+		end).TextSize = 12
+	else
+		makeButton(partyList, "+ Создать Кооп-Пати", UDim2.new(1, 0, 0, 34), C_BLUE, function()
+			Net.Get("PartyAction"):FireServer({ action = "create", fillWithAI = true })
+		end).TextSize = 13
+
+		if #currentParties == 0 then
+			makeLabel(partyList, "Нет активных пати на сервере. Нажми «Начать Забег» ниже для быстрого старта!", UDim2.new(1, 0, 0, 44), 12, C_MUTED, false)
+		else
+			makeLabel(partyList, "Открытые пати:", UDim2.new(1, 0, 0, 18), 12, C_GOLD, true)
+			for _, p in ipairs(currentParties) do
+				if not p.inRun and #p.members < 4 then
+					local leaderName = p.members[1] and p.members[1].name or "Пати"
+					makeButton(partyList, string.format("Войти к %s (%d/4)", leaderName, #p.members), UDim2.new(1, 0, 0, 30), C_CARD, function()
+						Net.Get("PartyAction"):FireServer({ action = "join", partyId = p.id })
+					end).TextSize = 12
+				end
+			end
+		end
+	end
+
+	-- Start Run CTA
+	local startBtn = makeButton(right, "⚔️ НАЧАТЬ ЗАБЕГ В БАШНЮ", UDim2.new(1, 0, 0, 48), C_PRIMARY, function()
+		Net.Get("PartyAction"):FireServer({ action = "start" })
+	end)
+	startBtn.Position = UDim2.new(0, 0, 1, -92)
+	startBtn.TextSize = 15
+	stroke(startBtn, C_GOLD, 1.5)
+
+	local tip = makeLabel(right, "4 этажа • Press Turn • Ломание частей босса • QTE (SPACE / Клик)", UDim2.new(1, 0, 0, 34), 11, C_MUTED, false, Enum.TextXAlignment.Center)
+	tip.Position = UDim2.new(0, 0, 1, -38)
+end
+
+-- =========================================================================
+-- BATTLE HUD RENDERING
+-- =========================================================================
+local function renderBattle()
+	clearChildren(battleRoot)
+	local b = currentBattle
+	if not b or not b.enemy then
+		return
+	end
+
+	local enemy = b.enemy
+	local activeHero = b.heroes[b.activeHeroIdx]
+	local isMyTurn = (b.phase == "player") and activeHero and (activeHero.userId == localPlayer.UserId)
+
+	-- TOP BAR: Floor + Press Turn Gems + Chain Burst
+	local topBar = makeFrame(battleRoot, UDim2.new(1, 0, 0, 56), UDim2.new(0, 0, 0, 0), C_CARD, 0.08)
+	round(topBar, 12)
+	stroke(topBar)
+	pad(topBar, 12, 6)
+
+	makeLabel(topBar, string.format("%s • Раунд %d", b.zone, b.round), UDim2.new(0.36, 0, 0.5, 0), 14, C_GOLD, true)
+	local subLbl = makeLabel(topBar, b.subtitle, UDim2.new(0.36, 0, 0.5, 0), 11, C_MUTED, false)
+	subLbl.Position = UDim2.new(0, 0, 0.5, 0)
+
+	-- Press Turn Gems (Center)
+	local gemHolder = makeFrame(topBar, UDim2.new(0.30, 0, 1, 0), UDim2.new(0.36, 0, 0, 0), C_CARD, 1)
+	local gLayout = Instance.new("UIListLayout")
+	gLayout.FillDirection = Enum.FillDirection.Horizontal
+	gLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+	gLayout.VerticalAlignment = Enum.VerticalAlignment.Center
+	gLayout.Padding = UDim.new(0, 12)
+	gLayout.Parent = gemHolder
+
+	for _, gemState in ipairs(b.turnGems) do
+		local g = makeFrame(
+			gemHolder,
+			UDim2.fromOffset(18, 18),
+			nil,
+			if gemState == "full" then C_PRIMARY elseif gemState == "half" then C_GOLD else C_BG,
+			gemState == "empty" and 0.65 or 0
+		)
+		g.Rotation = 45
+		round(g, 4)
+		stroke(g, gemState == "half" and C_GOLD or C_BORDER, 2)
+	end
+
+	-- Chain Burst (Right)
+	local burstReady = (b.synergy or 0) >= 100
+	local burstBtn = makeButton(
+		topBar,
+		string.format("🔥 CHAIN BURST: %d%%", b.synergy or 0),
+		UDim2.new(0.30, 0, 0.85, 0),
+		burstReady and C_GOLD or C_SUB,
+		function()
+			if burstReady and b.phase == "player" then
+				Net.Get("CombatAction"):FireServer({ action = "chain_burst" })
+			end
+		end
+	)
+	burstBtn.Position = UDim2.new(0.70, 0, 0.08, 0)
+	burstBtn.TextColor3 = burstReady and Color3.new(0, 0, 0) or C_TEXT
+	burstBtn.TextSize = 13
+
+	-- LEFT PANEL: Party Cards
+	local partyCol = makeFrame(battleRoot, UDim2.new(0.30, 0, 0.52, 0), UDim2.new(0, 0, 0, 64), C_CARD, 1)
+	local pLayout = Instance.new("UIListLayout")
+	pLayout.Padding = UDim.new(0, 6)
+	pLayout.Parent = partyCol
+
+	for idx, h in ipairs(b.heroes) do
+		local isAct = (idx == b.activeHeroIdx and b.phase == "player")
+		local card = makeFrame(partyCol, UDim2.new(1, 0, 0, 66), nil, C_CARD, 0.1)
+		round(card, 10)
+		stroke(card, isAct and C_GOLD or C_BORDER, isAct and 2 or 1)
+		pad(card, 8, 6)
+
+		local title = string.format("%s%s", h.name, isAct and "  ◀ ХОД" or "")
+		makeLabel(card, title, UDim2.new(1, 0, 0, 18), 12, isAct and C_GOLD or C_TEXT, true)
+
+		local statsLine = string.format(
+			"HP: %d/%d   |   SP: %d/%d%s",
+			h.hp,
+			h.maxHp,
+			h.sp,
+			h.maxSp,
+			(h.shield or 0) > 0 and ("   🛡" .. tostring(h.shield)) or ""
+		)
+		local sl = makeLabel(card, statsLine, UDim2.new(1, 0, 0, 16), 11, h.hp <= 0 and C_RED or C_MUTED, true)
+		sl.Position = UDim2.new(0, 0, 0, 20)
+
+		-- Mini HP bar
+		local barBg = makeFrame(card, UDim2.new(1, 0, 0, 7), UDim2.new(0, 0, 1, -9), C_BG)
+		round(barBg, 4)
+		local barFill = makeFrame(barBg, UDim2.new(math.clamp(h.hp / math.max(1, h.maxHp), 0, 1), 0, 1, 0), nil, C_GREEN)
+		round(barFill, 4)
+	end
+
+	-- RIGHT PANEL: Multi-Part Boss Targeting
+	local enemyCol = makeFrame(battleRoot, UDim2.new(0.34, 0, 0.54, 0), UDim2.new(0.66, 0, 0, 64), C_CARD, 0.1)
+	round(enemyCol, 12)
+	stroke(enemyCol, enemy.intent.intentType == "special" and C_RED or C_BORDER, 1.5)
+	pad(enemyCol, 10, 8)
+
+	local eLayout = Instance.new("UIListLayout")
+	eLayout.Padding = UDim.new(0, 6)
+	eLayout.Parent = enemyCol
+
+	makeLabel(enemyCol, string.format("👹 %s (%s)", enemy.name, enemy.title), UDim2.new(1, 0, 0, 20), 13, C_TEXT, true)
+	makeLabel(
+		enemyCol,
+		string.format("%s Готовит: %s — %s", enemy.intent.intentType == "special" and "⚠️" or "🗡", enemy.intent.name, enemy.intent.desc),
+		UDim2.new(1, 0, 0, 28),
+		11,
+		enemy.intent.intentType == "special" and C_RED or C_MUTED,
+		false
+	)
+
+	for _, part in ipairs(enemy.parts) do
+		local selected = (b.selectedPartId == part.id) and not part.broken
+		local weakIcons = {}
+		for _, elId in ipairs(part.weak) do
+			local el = Elements[elId]
+			if el then
+				table.insert(weakIcons, el.icon .. el.label)
+			end
+		end
+		local label = if part.broken
+			then string.format("💥 %s [СЛОМАНО]", part.name)
+			else string.format(
+				"%s%s  (%d/%d HP)\nУязв: %s  •  %s",
+				selected and "🎯 " or "",
+				part.name,
+				part.hp,
+				part.maxHp,
+				table.concat(weakIcons, ", "),
+				part.role
+			)
+
+		local pBtn = makeButton(
+			enemyCol,
+			label,
+			UDim2.new(1, 0, 0, 48),
+			part.broken and C_BG or (selected and Color3.fromRGB(68, 52, 26) or C_SUB),
+			function()
+				if not part.broken then
+					Net.Get("CombatAction"):FireServer({ action = "select_part", partId = part.id })
+				end
+			end
+		)
+		pBtn.TextSize = 11
+		pBtn.TextXAlignment = Enum.TextXAlignment.Left
+		pad(pBtn, 8, 4)
+		stroke(pBtn, selected and C_GOLD or C_BORDER, selected and 2 or 1)
+	end
+
+	-- BOTTOM DOCK: Skills (Left 66%) + Combat Log (Right 32%)
+	local dock = makeFrame(battleRoot, UDim2.new(1, 0, 0, 152), UDim2.new(0, 0, 1, -152), C_CARD, 0.06)
+	round(dock, 12)
+	stroke(dock)
+	pad(dock, 10, 8)
+
+	local skillsArea = makeFrame(dock, UDim2.new(0.66, -6, 1, 0), UDim2.new(0, 0, 0, 0), C_CARD, 1)
+	local sHeader = makeFrame(skillsArea, UDim2.new(1, 0, 0, 24), UDim2.new(0, 0, 0, 0), C_CARD, 1)
+	makeLabel(
+		sHeader,
+		isMyTurn and ("⚡ Твой ход: " .. activeHero.name) or ("⏳ Ход: " .. (activeHero and activeHero.name or "Враг")),
+		UDim2.new(0.65, 0, 1, 0),
+		13,
+		isMyTurn and C_GOLD or C_MUTED,
+		true
+	)
+
+	local passBtn = makeButton(sHeader, "⏭ Пасс (+12 SP • 0.5 хода)", UDim2.new(0.35, 0, 1, 0), C_SUB, function()
+		if isMyTurn then
+			Net.Get("CombatAction"):FireServer({ action = "pass" })
+		end
+	end)
+	passBtn.Position = UDim2.new(0.65, 0, 0, 0)
+	passBtn.TextSize = 11
+
+	local sGridFrame = makeFrame(skillsArea, UDim2.new(1, 0, 1, -28), UDim2.new(0, 0, 0, 28), C_CARD, 1)
+	local sGrid = Instance.new("UIGridLayout")
+	sGrid.CellSize = UDim2.new(0.5, -4, 0.5, -4)
+	sGrid.CellPadding = UDim2.fromOffset(6, 6)
+	sGrid.Parent = sGridFrame
+
+	-- Selected part for weakness highlight
+	local selPart: any = nil
+	for _, p in ipairs(enemy.parts) do
+		if p.id == b.selectedPartId then
+			selPart = p
+			break
+		end
+	end
+
+	if activeHero then
+		local hDef = Classes.Get(activeHero.classId)
+		for _, sk in ipairs(hDef.skills) do
+			local canUse = isMyTurn and (activeHero.sp >= sk.spCost)
+			local isWeak = (sk.actionType == "attack") and selPart and (table.find(selPart.weak, sk.element) ~= nil)
+			local el = Elements[sk.element]
+			local tag = if isWeak then " [УЯЗВ! 0.5]" elseif sk.halfTurn then " [0.5 хода]" elseif sk.isUlt then " [УЛЬТА]" else ""
+			local text = string.format("%s %s%s (%d SP)\n%s", el.icon, sk.name, tag, sk.spCost, sk.desc)
+			local btn = makeButton(
+				sGridFrame,
+				text,
+				UDim2.fromScale(1, 1),
+				canUse and (isWeak and Color3.fromRGB(72, 58, 22) or (sk.isUlt and C_PRIMARY or C_SUB)) or C_BG,
+				function()
+					if canUse then
+						Net.Get("CombatAction"):FireServer({ action = "skill", skillId = sk.id })
+					end
+				end
+			)
+			btn.TextSize = 11
+			btn.TextXAlignment = Enum.TextXAlignment.Left
+			btn.TextColor3 = canUse and C_TEXT or C_MUTED
+			pad(btn, 8, 4)
+			stroke(btn, isWeak and C_GOLD or C_BORDER, isWeak and 2 or 1)
+		end
+	end
+
+	-- Combat Log
+	local logBox = makeFrame(dock, UDim2.new(0.34, -4, 1, 0), UDim2.new(0.66, 4, 0, 0), C_BG, 0.15)
+	round(logBox, 8)
+	pad(logBox, 8, 6)
+	local logList = Instance.new("UIListLayout")
+	logList.Padding = UDim.new(0, 3)
+	logList.Parent = logBox
+
+	for i = 1, math.min(5, #b.log) do
+		makeLabel(logBox, b.log[i], UDim2.new(1, 0, 0, 22), 11, i == 1 and C_TEXT or C_MUTED, i == 1)
+	end
+end
+
+-- =========================================================================
+-- SHUFFLE TIME / EVENT / END SCREEN MODALS
+-- =========================================================================
+local function renderModal()
+	clearChildren(modalRoot)
+	local b = currentBattle
+	if not b then
+		return
+	end
+
+	local panel = makeFrame(modalRoot, UDim2.new(0.84, 0, 0.72, 0), UDim2.new(0.08, 0, 0.14, 0), C_CARD)
+	round(panel, 16)
+	stroke(panel, C_GOLD, 2)
+	pad(panel, 18, 16)
+
+	if b.screen == "shuffle" and b.shuffleChoices then
+		makeLabel(panel, "🃏 SHUFFLE TIME — Выбери 1 рогалик-карту", UDim2.new(1, 0, 0, 34), 20, C_GOLD, true, Enum.TextXAlignment.Center)
+		local row = makeFrame(panel, UDim2.new(1, 0, 1, -48), UDim2.new(0, 0, 0, 44), C_CARD, 1)
+		local grid = Instance.new("UIGridLayout")
+		grid.CellSize = UDim2.new(0.32, 0, 1, 0)
+		grid.CellPadding = UDim2.fromOffset(12, 0)
+		grid.HorizontalAlignment = Enum.HorizontalAlignment.Center
+		grid.Parent = row
+
+		for _, c in ipairs(b.shuffleChoices) do
+			local cardBtn = makeButton(
+				row,
+				string.format("%s\n[%s]\n\n%s\n\n%s", c.arcana, c.tag, c.title, c.desc),
+				UDim2.fromScale(1, 1),
+				C_SUB,
+				function()
+					Net.Get("ShufflePick"):FireServer(c.id)
+				end
+			)
+			cardBtn.TextSize = 13
+			pad(cardBtn, 12, 12)
+			stroke(cardBtn, C_PRIMARY, 1.5)
+		end
+	elseif b.screen == "event" then
+		makeLabel(panel, "🪙 Этаж 3 • Святилище Монеты", UDim2.new(1, 0, 0, 34), 20, C_GOLD, true, Enum.TextXAlignment.Center)
+		if b.eventResult then
+			local resLbl = makeLabel(panel, b.eventResult.title .. "\n\n" .. b.eventResult.text, UDim2.new(1, 0, 0.55, 0), 16, C_TEXT, true, Enum.TextXAlignment.Center)
+			resLbl.Position = UDim2.new(0, 0, 0, 48)
+			local nextBtn = makeButton(panel, "⚔️ К ФИНАЛЬНОМУ БОССУ →", UDim2.new(0.5, 0, 0, 48), C_PRIMARY, function()
+				Net.Get("EventPick"):FireServer("next")
+			end)
+			nextBtn.Position = UDim2.new(0.25, 0, 0.78, 0)
+		else
+			local b1 = makeButton(panel, "🔥 Отдых у Костра\nПолное восстановление HP и SP без риска", UDim2.new(0.46, 0, 0.52, 0), C_GREEN, function()
+				Net.Get("EventPick"):FireServer("rest")
+			end)
+			b1.Position = UDim2.new(0.02, 0, 0.28, 0)
+
+			local b2 = makeButton(panel, "🪙 Бросить Монету Судьбы\nОрёл (55%): +35% урона + 100% Chain Burst!\nРешка: -22% HP, но +18% Крита", UDim2.new(0.46, 0, 0.52, 0), C_GOLD, function()
+				Net.Get("EventPick"):FireServer("coin")
+			end)
+			b2.Position = UDim2.new(0.52, 0, 0.28, 0)
+			b2.TextColor3 = Color3.new(0, 0, 0)
+		end
+	else
+		local won = (b.screen == "victory")
+		makeLabel(panel, won and "🏆 БАШНЯ ЗАТМЕНИЯ ПОКОРЕНА!" or "💀 ОТРЯД ПАЛ В БОЮ", UDim2.new(1, 0, 0, 38), 22, won and C_GOLD or C_RED, true, Enum.TextXAlignment.Center)
+		local st = b.stats
+		local summary = string.format(
+			"Всего урона: %d   •   Уязвимостей: %d   •   Критов: %d\nСломано частей боссов: %d   •   Идеальных парирований: %d\nНаграда: +%d рероллов!",
+			st.totalDamage,
+			st.weaknessesHit,
+			st.critsLanded,
+			st.partsBroken,
+			st.parriesPerfect,
+			won and 10 or 3
+		)
+		local sumLbl = makeLabel(panel, summary, UDim2.new(1, 0, 0.5, 0), 15, C_TEXT, false, Enum.TextXAlignment.Center)
+		sumLbl.Position = UDim2.new(0, 0, 0, 56)
+
+		local backBtn = makeButton(panel, "🎲 Забрать награду и вернуться в Лобби", UDim2.new(0.55, 0, 0, 48), C_PRIMARY, function()
+			Net.Get("ReturnLobby"):FireServer()
+		end)
+		backBtn.Position = UDim2.new(0.225, 0, 0.78, 0)
+	end
+end
+
+-- =========================================================================
+-- QTE TIMING BAR & CUT-IN OVERLAY
+-- =========================================================================
+function UIController.TriggerQteHit()
+	if not activeQte then
+		return
+	end
+	local q = activeQte
+	activeQte = nil
+	if q.conn then
+		q.conn:Disconnect()
+	end
+	qteFrame.Visible = false
+	SoundController.Play("qte", 0.5)
+	Net.Get("QteResponse"):FireServer(q.token, q.pos)
+end
+
+function UIController.ShowQte(data: any)
+	if activeQte and activeQte.conn then
+		activeQte.conn:Disconnect()
+	end
+	clearChildren(qteFrame)
+	qteFrame.Visible = true
+
+	local box = makeFrame(qteFrame, UDim2.new(0, 380, 0, 168), UDim2.new(0.5, -190, 0.5, -84), C_CARD)
+	round(box, 14)
+	stroke(box, data.mode == "parry" and C_RED or C_GOLD, 2)
+	pad(box, 14, 12)
+
+	makeLabel(box, (data.mode == "parry" and "🛡 ПАРИРОВАНИЕ: " or "⚡ QTE УДАР: ") .. data.title, UDim2.new(1, 0, 0, 22), 14, data.mode == "parry" and C_RED or C_GOLD, true, Enum.TextXAlignment.Center)
+	local dLbl = makeLabel(box, data.desc, UDim2.new(1, 0, 0, 20), 11, C_MUTED, false, Enum.TextXAlignment.Center)
+	dLbl.Position = UDim2.new(0, 0, 0, 24)
+
+	-- Track
+	local track = makeFrame(box, UDim2.new(1, 0, 0, 34), UDim2.new(0, 0, 0, 52), C_BG)
+	round(track, 8)
+	stroke(track)
+
+	local goodZone = makeFrame(track, UDim2.new((data.goodHalf * 2) / 100, 0, 1, 0), UDim2.new((data.center - data.goodHalf) / 100, 0, 0, 0), C_PRIMARY, 0.55)
+	local perfZone = makeFrame(track, UDim2.new((data.perfHalf * 2) / 100, 0, 1, 0), UDim2.new((data.center - data.perfHalf) / 100, 0, 0, 0), C_GOLD, 0.35)
+	stroke(perfZone, C_GOLD, 1.5)
+	local _ = goodZone
+
+	local cursor = makeFrame(track, UDim2.new(0, 6, 1, 0), UDim2.new(0, 0, 0, 0), Color3.new(1, 1, 1))
+	round(cursor, 3)
+
+	local hitBtn = makeButton(box, data.mode == "parry" and "🛡 ПАРИРОВАТЬ! [SPACE]" or "⚡ УДАРИТЬ! [SPACE]", UDim2.new(1, 0, 0, 42), data.mode == "parry" and C_RED or C_PRIMARY, function()
+		UIController.TriggerQteHit()
+	end)
+	hitBtn.Position = UDim2.new(0, 0, 1, -42)
+
+	activeQte = {
+		token = data.token,
+		pos = 0,
+		speed = data.speed,
+		cursor = cursor,
+		conn = nil,
+	}
+
+	activeQte.conn = RunService.RenderStepped:Connect(function(dt: number)
+		if not activeQte then
+			return
+		end
+		activeQte.pos += dt * 100 * activeQte.speed
+		activeQte.cursor.Position = UDim2.new(math.clamp(activeQte.pos / 100, 0, 0.98), 0, 0, 0)
+		if activeQte.pos >= 100 then
+			UIController.TriggerQteHit()
+		end
+	end)
+end
+
+function UIController.ShowCutIn(data: any)
+	SoundController.Play("ult", 0.65)
+	clearChildren(cutInFrame)
+	cutInFrame.Visible = true
+
+	local banner = makeFrame(cutInFrame, UDim2.new(0.8, 0, 0, 108), UDim2.new(-0.8, 0, 0.4, 0), C_CARD)
+	round(banner, 12)
+	stroke(banner, data.color or C_GOLD, 3)
+	pad(banner, 20, 12)
+
+	makeLabel(banner, data.sub or "ULTIMATE ART", UDim2.new(1, 0, 0, 18), 12, data.color or C_GOLD, true)
+	local tLbl = makeLabel(banner, data.title or "BURST!", UDim2.new(1, 0, 0, 38), 26, C_TEXT, true)
+	tLbl.Position = UDim2.new(0, 0, 0, 20)
+	local qLbl = makeLabel(banner, "«" .. (data.quote or "") .. "»", UDim2.new(1, 0, 0, 22), 13, C_MUTED, false)
+	qLbl.Position = UDim2.new(0, 0, 0, 60)
+
+	TweenService:Create(banner, TweenInfo.new(0.25, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+		Position = UDim2.new(0.1, 0, 0.4, 0),
+	}):Play()
+
+	task.delay(1.15, function()
+		if cutInFrame then
+			cutInFrame.Visible = false
+		end
+	end)
+end
+
+function UIController.ShowToast(message: string, kind: string?)
+	toastLabel.Text = message
+	toastLabel.BackgroundColor3 = if kind == "error" then C_RED elseif kind == "warning" then Color3.fromRGB(161, 98, 7) else C_GREEN
+	toastLabel.Visible = true
+	task.delay(2.8, function()
+		if toastLabel.Text == message then
+			toastLabel.Visible = false
+		end
+	end)
+end
+
+-- =========================================================================
+-- PUBLIC LIFECYCLE & SYNC
+-- =========================================================================
+function UIController.RefreshVisibility()
+	if not currentBattle then
+		lobbyRoot.Visible = true
+		battleRoot.Visible = false
+		modalRoot.Visible = false
+		renderLobby()
+	elseif currentBattle.screen == "battle" then
+		lobbyRoot.Visible = false
+		battleRoot.Visible = true
+		modalRoot.Visible = false
+		renderBattle()
+	else
+		lobbyRoot.Visible = false
+		battleRoot.Visible = false
+		modalRoot.Visible = true
+		renderModal()
+	end
+end
+
+function UIController.SetProfile(profile: any)
+	currentProfile = profile
+	if not currentBattle then
+		renderLobby()
+	end
+end
+
+function UIController.SetParties(parties: { any })
+	currentParties = parties
+	if not currentBattle then
+		renderLobby()
+	end
+end
+
+function UIController.SetBattleState(battleState: any)
+	currentBattle = battleState
+	UIController.RefreshVisibility()
+end
+
+function UIController.Init()
+	local playerGui = localPlayer:WaitForChild("PlayerGui")
+	gui = Instance.new("ScreenGui")
+	gui.Name = "EclipseTowerHUD"
+	gui.ResetOnSpawn = false
+	gui.IgnoreGuiInset = false
+	gui.Parent = playerGui
+
+	lobbyRoot = makeFrame(gui, UDim2.new(0.92, 0, 0.86, 0), UDim2.new(0.04, 0, 0.07, 0), C_BG, 1)
+	battleRoot = makeFrame(gui, UDim2.new(0.96, 0, 0.94, 0), UDim2.new(0.02, 0, 0.03, 0), C_BG, 1)
+	modalRoot = makeFrame(gui, UDim2.fromScale(1, 1), UDim2.new(0, 0, 0, 0), Color3.new(0, 0, 0), 0.45)
+	qteFrame = makeFrame(gui, UDim2.fromScale(1, 1), UDim2.new(0, 0, 0, 0), Color3.new(0, 0, 0), 0.45)
+	cutInFrame = makeFrame(gui, UDim2.fromScale(1, 1), UDim2.new(0, 0, 0, 0), Color3.new(0, 0, 0), 0.35)
+
+	battleRoot.Visible = false
+	modalRoot.Visible = false
+	qteFrame.Visible = false
+	cutInFrame.Visible = false
+
+	toastLabel = makeLabel(gui, "", UDim2.new(0, 420, 0, 36), 13, C_TEXT, true, Enum.TextXAlignment.Center)
+	toastLabel.Position = UDim2.new(0.5, -210, 0, 10)
+	toastLabel.BackgroundTransparency = 0.08
+	toastLabel.Visible = false
+	round(toastLabel, 10)
+
+	UIController.RefreshVisibility()
+end
+
+return UIController
+]]></ProtectedString>
+          </Properties>
+        </Item>
+        <Item class="LocalScript" referent="RBX000022">
+          <Properties>
+            <string name="Name">main</string>
+            <ProtectedString name="Source"><![CDATA[--!strict
+-- ECLIPSE TOWER Client Entry Point
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local UserInputService = game:GetService("UserInputService")
+local Workspace = game:GetService("Workspace")
+
+local Shared = ReplicatedStorage:WaitForChild("Shared")
+local Net = require(Shared:WaitForChild("Net"))
+local UIController = require(script.Parent.UIController)
+
+UIController.Init()
+
+local function updateCamera(battleState: any)
+	local cam = Workspace.CurrentCamera
+	if not cam then
+		return
+	end
+	if battleState and battleState.screen == "battle" and battleState.battleCamCF then
+		cam.CameraType = Enum.CameraType.Scriptable
+		cam.CFrame = battleState.battleCamCF
+	else
+		cam.CameraType = Enum.CameraType.Custom
+	end
+end
+
+-- Server -> Client event listeners
+Net.Get("ProfileUpdated").OnClientEvent:Connect(function(profile)
+	UIController.SetProfile(profile)
+end)
+
+Net.Get("PartyUpdated").OnClientEvent:Connect(function(parties)
+	UIController.SetParties(parties)
+end)
+
+Net.Get("CombatState").OnClientEvent:Connect(function(battleState)
+	updateCamera(battleState)
+	UIController.SetBattleState(battleState)
+end)
+
+Net.Get("QtePrompt").OnClientEvent:Connect(function(qteData)
+	UIController.ShowQte(qteData)
+end)
+
+Net.Get("CutInEvent").OnClientEvent:Connect(function(cutInData)
+	UIController.ShowCutIn(cutInData)
+end)
+
+Net.Get("ToastMessage").OnClientEvent:Connect(function(msg, kind)
+	UIController.ShowToast(msg, kind)
+end)
+
+-- Spacebar hotkey for QTE attacks & parries
+UserInputService.InputBegan:Connect(function(input: InputObject, gameProcessed: boolean)
+	if gameProcessed then
+		return
+	end
+	if input.KeyCode == Enum.KeyCode.Space then
+		UIController.TriggerQteHit()
+	end
+end)
+
+-- Request initial profile & party list
+Net.Get("RequestProfile"):FireServer()
+print("[ECLIPSE TOWER] Client ready!")
+]]></ProtectedString>
+          </Properties>
+        </Item>
+      </Item>
+    </Item>
+  </Item>
+</roblox>
